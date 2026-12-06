@@ -1,0 +1,12 @@
+export const navigation = [
+  { label: 'Dashboard', href: '/student/dashboard', icon: '⌂', available: true },
+  { label: 'Learning paths', href: '/student/paths', icon: '◇', available: true },
+  { label: 'Course catalog', href: '/student/courses', icon: '▤', available: true },
+  { label: 'Assessments', href: '/student/quizzes', icon: '✓', available: true },
+  { label: 'Mission Lab', href: '/student/missions', icon: '✧', available: true },
+  { label: 'My projects', href: '/student/projects', icon: '□', available: true },
+  { label: 'My progress', href: '/student/progress', icon: '↗', available: true },
+  { label: 'Certificates', href: '/student/certificates', icon: '☆', available: true },
+  { label: 'AI Buddy', href: '/student/ai', icon: '✦', available: true },
+  { label: 'Profile', href: '/student/profile', icon: '○', available: true },
+] as const;

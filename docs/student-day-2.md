@@ -1,0 +1,4 @@
+# Day 2 — Student dashboard (2026-12-06)
+Dashboard view and typed server loader seam, overview metrics, profile, continue learning, courses, recent lessons, upcoming/completed missions, achievements, loading/error/empty states. Preview uses no fabricated student data. No new dependencies.
+Module 2 integration gate: replace preview loader only after verified server-side identity, consent, role and student-scoped queries/RLS. Never accept a client-supplied student ID as authorization. Course and lesson navigation deferred to their milestones.
+Verification checklist: npm run typecheck; npm run build; open /student/dashboard at 320, 768 and 1440px; check keyboard navigation, no fake zero counts in preview, no personal data, and learning path anchor. Exercise ready state with synthetic fixtures in a test environment, including zero totals, completed courses and empty lists. Runtime checks not yet executed.

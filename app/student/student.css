@@ -1,0 +1,41 @@
+.ziro-student{--zs-primary:var(--forest,#153D32);--zs-secondary:var(--emerald,#239B70);--zs-bg:var(--paper,#F5F7F4);--zs-text:var(--ink,#202923);--zs-soft:var(--pale,#E5EEE8);--zs-accent:var(--gold,#E8B86D);--zs-border:var(--border,#DCE4DF);display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;background:var(--zs-bg);color:var(--zs-text);font-family:Inter,Arial,sans-serif}
+.ziro-student *{box-sizing:border-box}
+.zs-sidebar{background:var(--zs-primary);color:white;padding:24px 16px}
+.zs-brand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:32px}
+.zs-brand a{font-family:Manrope,Arial,sans-serif;font-size:26px;font-weight:800;line-height:1.1;text-decoration:none;color:white}
+.zs-brand small{display:block;color:var(--zs-accent);font-size:11px;letter-spacing:2px;margin-top:6px}
+.zs-nav{display:grid;gap:5px}
+.zs-nav-label{font-size:10px;letter-spacing:1px;color:var(--zs-soft);margin:0 0 10px 8px}
+.zs-nav a,.zs-disabled{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:9px;font-size:14px;min-height:44px}
+.zs-nav a{color:white;text-decoration:none}
+.zs-nav a[aria-current=page]{background:var(--zs-soft);color:var(--zs-primary);font-weight:700}
+.zs-disabled{color:#c2d5ca}
+.zs-disabled small{margin-left:auto;font-size:10px}
+.zs-menu{display:none}
+.zs-workspace{min-width:0;display:flex;flex-direction:column}
+.zs-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:white;border-bottom:1px solid var(--zs-border);padding:18px 28px;font-weight:600}
+.zs-preview,.zs-muted{font-size:12px;color:#52665b}
+.zs-main{padding:28px;max-width:1200px;width:100%;margin:0 auto;display:grid;gap:28px;flex:1;align-content:start}
+.zs-main h1,.zs-main h2,.zs-main h3{font-family:Manrope,Arial,sans-serif;font-weight:700}
+.zs-main h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:16px 0 10px}
+.zs-main h2{font-size:22px;margin:0 0 14px}
+.zs-main h3{font-size:18px;margin:10px 0}
+.zs-main p{line-height:1.6;margin:8px 0}
+.zs-hero{background:var(--zs-primary);color:white;border-radius:20px;padding:clamp(20px,4vw,42px)}
+.zs-hero p{color:var(--zs-soft)}
+.zs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.zs-card{background:white;border:1px solid var(--zs-border);border-radius:16px;padding:20px;min-width:0;overflow-wrap:anywhere}
+.zs-metric{font-size:30px;font-weight:700;color:var(--zs-primary)}
+.zs-badge{display:inline-flex;background:var(--zs-soft);color:var(--zs-primary);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.zs-hero .zs-badge{background:var(--zs-accent)}
+.zs-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:10px;background:var(--zs-primary);color:white;font-weight:700;text-decoration:none;cursor:pointer}
+.zs-hero .zs-button{background:var(--zs-soft);color:var(--zs-primary);margin-top:14px}
+.zs-button:disabled{opacity:.6;cursor:not-allowed}
+.zs-progress label{display:grid;gap:6px}.zs-progress progress{width:100%;accent-color:var(--zs-secondary)}
+.zs-footer{padding:18px 28px;color:#52665b;font-size:12px}
+.zs-skip{position:absolute;left:8px;top:8px;transform:translateY(-150%);z-index:10;background:white;color:var(--zs-primary);padding:12px}
+.zs-skip:focus{transform:none}
+.ziro-student :focus-visible{outline:3px solid var(--zs-accent);outline-offset:3px}
+@media(max-width:900px){.zs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.ziro-student{grid-template-columns:minmax(0,1fr)}.zs-sidebar{padding:16px}.zs-brand{margin:0}.zs-menu{display:inline-flex;min-height:44px;align-items:center;border:1px solid var(--zs-soft);border-radius:8px;padding:8px 12px;color:white;background:transparent}.zs-nav{display:none;margin-top:16px}.zs-nav.zs-open{display:grid}.zs-main{padding:16px;gap:22px}.zs-header,.zs-footer{padding:16px}.zs-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ziro-student *{scroll-behavior:auto!important}}

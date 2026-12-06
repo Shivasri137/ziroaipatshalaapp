@@ -1,0 +1,3 @@
+# Day 9 — Project workspace
+Temporary in-memory drafts, one per mission, edit/delete, title/description limits, metadata-only sample file validation (PDF/PNG/JPEG/TXT, 5 MiB), mission links and disabled submission. No file bytes read, no uploads, no persistence, no actual review records. Metadata checks are not security scanning.
+Module 2 contract needed: server-derived student identity, consent, mission eligibility, private bucket and ownership RLS, server size/type/signature checks, quarantine and malware scanning, sanitized object IDs, authorized teacher review and audit trail. Do not enable uploads before these controls exist. Run node --experimental-strip-types --test tests/student-projects.test.mts, npm run typecheck/build and browser checks.

@@ -1,6 +1,6 @@
 export const navigation = [
   { label: 'Dashboard', href: '/student/dashboard', icon: '⌂', available: true },
-  { label: 'Learning paths', href: '/student/paths', icon: '◇', available: false },
+  { label: 'Learning paths', href: '/student/paths', icon: '◇', available: true },
   { label: 'My courses', href: '/student/courses', icon: '▤', available: false },
   { label: 'Mission Lab', href: '/student/missions', icon: '✧', available: false },
   { label: 'My projects', href: '/student/projects', icon: '□', available: false },

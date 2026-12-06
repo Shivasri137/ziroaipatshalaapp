@@ -1,0 +1,2 @@
+# Day 13 — Profile integration boundary
+Shared authentication and Supabase are absent from inspected branches. Profile API fails closed with 503 and private no-store. No personal records or editing enabled. Proposed Module 2 contract: server-derived identity, student role, consent, enrollment, RLS-scoped profile and learning records, private storage and authorized parent/school relationships. Never trust client identity or reward evidence. Replace preview records only after shared repositories are available. Full integration and runtime build pending.

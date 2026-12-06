@@ -1,0 +1,3 @@
+# Day 5 — Chapter and lesson engine
+Three starter courses (Explorer intro, Creator prompts, Innovator Python), two chapters and three lessons each. Remaining 21 courses explicitly show content pending. Typed text/image/video blocks; only curated same-origin media with captions/transcripts; no media assets supplied yet. Preview completion is local component state, not persistent. Resume and completion writes require shared session, consent, enrollment checks and RLS. No student data collected.
+Verify typecheck/build and browser navigation for all nine lessons, invalid IDs, first/last boundaries, mobile layout and completion reset. Runtime checks pending.

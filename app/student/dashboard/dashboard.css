@@ -1,0 +1,10 @@
+.zs-dashboard-notice{background:var(--zs-soft);border:1px solid var(--zs-border);border-radius:12px;padding:12px 16px;color:var(--zs-primary)}
+.zs-metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.zs-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.zs-dashboard-grid>section{min-width:0}
+.zs-empty{color:#52665b;padding:12px 0}
+.zs-dashboard-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.zs-dashboard-list li+li{border-top:1px solid var(--zs-border);padding-top:12px}
+@media(max-width:1100px){.zs-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.zs-dashboard-grid{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:380px){.zs-metrics-grid{grid-template-columns:minmax(0,1fr)}}

@@ -1,10 +1,7 @@
 import {StudentBadge,StudentCard,StudentProgress} from './ui';
 import {courseProgress,dashboardMetrics,type DashboardState} from '../../lib/student/dashboard';
-const paths=[
-  {name:'Explorer',age:'7–10',description:'Discover AI through visual activities and stories.'},
-  {name:'Creator',age:'11–14',description:'Explore prompts, data and creative AI projects.'},
-  {name:'Innovator',age:'15–18',description:'Learn programming, machine learning and AI applications.'},
-];
+import Link from 'next/link';
+import {tracks} from '../../lib/student/paths';
 function Empty({preview,message}:{preview:boolean;message:string}){
   return <p className="zs-empty">{preview?'Available when your student account is connected.':message}</p>;
 }
@@ -29,6 +26,6 @@ export default function Dashboard({state}:{state:DashboardState}){
       <section aria-labelledby="missions-title"><h2 id="missions-title">Mission Lab</h2><StudentCard><h3>Upcoming missions</h3>{upcoming.length?<ul className="zs-dashboard-list">{upcoming.map(m=><li key={m.id}>{m.title}</li>)}</ul>:<Empty preview={preview} message="No upcoming missions."/>}<h3>Completed missions</h3>{completed.length?<ul className="zs-dashboard-list">{completed.map(m=><li key={m.id}>{m.title}</li>)}</ul>:<Empty preview={preview} message="Completed missions will appear here."/>}</StudentCard></section>
       <section aria-labelledby="achievements-title"><h2 id="achievements-title">Achievements</h2><StudentCard>{data?.achievements.length?<ul className="zs-dashboard-list">{data.achievements.map(a=><li key={a.id}>{a.title}</li>)}</ul>:<Empty preview={preview} message="Your earned achievements will appear here."/>}</StudentCard></section>
     </div>
-    <section id="learning-paths" aria-labelledby="paths-title"><h2 id="paths-title">Explore learning paths</h2><div className="zs-grid">{paths.map(path=><StudentCard key={path.name}><StudentBadge>Ages {path.age}</StudentBadge><h3>ZIRO {path.name}</h3><p>{path.description}</p><p className="zs-muted">Curriculum coming in a later milestone.</p></StudentCard>)}</div></section>
+    <section id="learning-paths" aria-labelledby="paths-title"><h2 id="paths-title">Explore learning paths</h2><div className="zs-grid">{tracks.map(path=><StudentCard key={path.name}><StudentBadge>Ages {`${path.minAge}–${path.maxAge}`}</StudentBadge><h3>ZIRO {path.name}</h3><p>{path.description}</p><p className="zs-muted"><Link href="/student/paths">Explore curriculum</Link></p></StudentCard>)}</div></section>
   </>;
 }

@@ -1,0 +1,6 @@
+.zs-lesson-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;align-items:start}
+.zs-lesson-layout nav ul{padding-left:18px;display:grid;gap:10px}
+.zs-lesson-layout nav a[aria-current=page]{font-weight:700;text-decoration:underline}
+.zs-lesson-media{max-width:100%;height:auto;display:block}
+.zs-lesson-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+@media(max-width:760px){.zs-lesson-layout{grid-template-columns:minmax(0,1fr)}}

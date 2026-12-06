@@ -1,0 +1,6 @@
+@import "tailwindcss";
+:root { --forest:#153D32; --emerald:#239B70; --paper:#F5F7F4; --ink:#202923; --pale:#E5EEE8; --gold:#E8B86D; --border:#DCE4DF; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,Arial,sans-serif; }
+h1,h2,h3 { font-family:Manrope,Arial,sans-serif; }
+a:focus-visible,button:focus-visible { outline:3px solid var(--emerald); outline-offset:4px; }
+html { scroll-behavior:smooth; }

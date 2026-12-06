@@ -22,6 +22,10 @@ const navigation = [
     label: "Privacy and Consent",
     href: "/parent#consent",
   },
+  {
+  label: "Reports & Analytics",
+  href: "/parent/reports",
+  },
 ];
 
 export default function ParentSidebar() {

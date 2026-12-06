@@ -21,9 +21,9 @@ const navigation = [
     href: "#staff",
   },
   {
-    label: "Reports",
-    href: "#reports",
-  },
+  label: "Reports & Analytics",
+  href: "/school/reports",
+},
 ];
 
 export default function SchoolSidebar() {

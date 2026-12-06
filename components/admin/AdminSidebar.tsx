@@ -28,6 +28,10 @@ const navigation = [
     label: "Security",
     href: "#security",
   },
+  {
+  label: "Reports & Analytics",
+  href: "/admin/reports",
+},
 ];
 
 export default function AdminSidebar() {

@@ -2,6 +2,8 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {StudentBadge,StudentCard,StudentProgress} from './ui';
+import ActivityPlayer from './activity-player';
+import {getActivities} from '../../lib/student/activities';
 import type {getLesson,Block} from '../../lib/student/lessons';
 function Content({block}:{block:Block}){
  if(block.kind==='text')return <p>{block.text}</p>;
@@ -18,6 +20,6 @@ export default function LessonReader({courseId,courseTitle,entry}:{courseId:stri
  <Link href={'/student/courses/'+courseId}>Back to course</Link>
  <section className="zs-hero"><StudentBadge>LESSON {entry.position} OF {entry.total}</StudentBadge><h1>{entry.lesson.title}</h1><p>{courseTitle}</p></section>
  <div className="zs-lesson-layout"><nav className="zs-card" aria-label="Chapter lessons"><h2>Course chapters</h2>{entry.chapters.map(ch=><section key={ch.id}><h3>{ch.title}</h3><ul>{ch.lessons.map(l=><li key={l.id}><Link aria-current={l.id===entry.lesson.id?'page':undefined} href={href(l.id)}>{l.title}</Link></li>)}</ul></section>)}</nav>
- <StudentCard><StudentProgress label="Lesson position (not completion)" value={entry.position/entry.total*100}/><h2>Learn</h2>{entry.lesson.blocks.map((b,i)=><Content key={i} block={b}/>)}<button type="button" className="zs-button" aria-pressed={done} onClick={()=>setDone(v=>!v)}>{done?'Undo preview completion':'Mark complete (preview)'}</button><p role="status">{done?'Marked complete for this page only. Not saved.':'Completion and resume history require a connected account.'}</p><div className="zs-lesson-actions">{entry.previous&&<Link className="zs-button" href={href(entry.previous.id)}>Previous lesson</Link>}{entry.next?<Link className="zs-button" href={href(entry.next.id)}>Next lesson</Link>:<Link className="zs-button" href={'/student/courses/'+courseId}>Return to course</Link>}</div></StudentCard></div>
+ <StudentCard><StudentProgress label="Lesson position (not completion)" value={entry.position/entry.total*100}/><h2>Learn</h2>{entry.lesson.blocks.map((b,i)=><Content key={i} block={b}/>)}{entry.lesson.id==='practice'&&getActivities(courseId).map(a=><ActivityPlayer key={a.id} activity={a}/>)}<button type="button" className="zs-button" aria-pressed={done} onClick={()=>setDone(v=>!v)}>{done?'Undo preview completion':'Mark complete (preview)'}</button><p role="status">{done?'Marked complete for this page only. Not saved.':'Completion and resume history require a connected account.'}</p><div className="zs-lesson-actions">{entry.previous&&<Link className="zs-button" href={href(entry.previous.id)}>Previous lesson</Link>}{entry.next?<Link className="zs-button" href={href(entry.next.id)}>Next lesson</Link>:<Link className="zs-button" href={'/student/courses/'+courseId}>Return to course</Link>}</div></StudentCard></div>
  </>;
 }

@@ -8,5 +8,5 @@ export const navigation = [
   { label: 'My progress', href: '/student/progress', icon: '↗', available: true },
   { label: 'Certificates', href: '/student/certificates', icon: '☆', available: true },
   { label: 'AI Buddy', href: '/student/ai', icon: '✦', available: true },
-  { label: 'Profile', href: '/student/profile', icon: '○', available: false },
+  { label: 'Profile', href: '/student/profile', icon: '○', available: true },
 ] as const;

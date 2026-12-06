@@ -65,3 +65,36 @@ Shared database contracts require team approval.
 
 Migration source created.
 Not yet applied to the Supabase database.
+
+## M2.02 Part 2 - Platform Operations
+
+### Additional Tables
+
+8. batches
+9. batch_memberships
+10. attendance
+11. audit_logs
+
+### Implemented Database Constraints
+
+- School-specific batch management.
+- School membership required for batch allocation.
+- Batch membership required for attendance.
+- Duplicate daily attendance prevention.
+- Administrative audit log structure.
+- Automatic timestamp updates.
+- Performance indexes.
+- Row Level Security enabled.
+- Client access denied by default.
+
+### Pending Security and Verification
+
+- Active school and batch membership validation.
+- Staff authorization for attendance updates.
+- Trusted audit logging and retention policies.
+- Role-based access policies.
+- Database migration execution and testing.
+
+### Total Core Tables
+
+11 tables defined in migration source.

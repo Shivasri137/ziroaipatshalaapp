@@ -105,13 +105,13 @@ export async function updateSession(
       .eq("user_id", user.id);
 
     if (
-      roleError ||
-      !roles?.some(
-        (item) => item.role === requiredRole
-      )
-    ) {
-      return redirectTo("/access-denied");
-    }
+  roleError ||
+  !roles?.some(
+    (item) => item.role === requiredRole
+  )
+) {
+  return redirectTo("/access-denied");
+}
   }
 
   response.headers.set(
@@ -121,3 +121,4 @@ export async function updateSession(
 
   return response;
 }
+

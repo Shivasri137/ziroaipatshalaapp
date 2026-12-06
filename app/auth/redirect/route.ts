@@ -1,37 +1,62 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import {
+  NextRequest,
+  NextResponse,
+} from "next/server";
 
 import {
-  getSessionUser,
-  getUserRoles,
+  requireRole,
+  AuthorizationError,
+} from "../../../lib/auth/guards";
+
+import {
   getRoleDashboard,
 } from "../../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const user = await getSessionUser();
+  let destination: string;
 
-  if (!user) {
-    return NextResponse.redirect(
-      new URL("/login", request.url)
-    );
+  try {
+    const { role } = await requireRole([
+      "student",
+      "parent",
+      "school",
+      "admin",
+    ]);
+
+    destination = getRoleDashboard(role);
+
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      destination =
+        error.status === 401
+          ? "/login"
+          : "/access-denied";
+    } else {
+      return NextResponse.json(
+        {
+          error: "Authorization unavailable",
+        },
+        {
+          status: 503,
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
   }
 
-  const roles = await getUserRoles();
-
-  // Until a secure role selector is implemented,
-  // accounts must have exactly one assigned role.
-  if (roles.length !== 1) {
-    return NextResponse.redirect(
-      new URL("/access-denied", request.url)
-    );
-  }
-
-  return NextResponse.redirect(
-    new URL(
-      getRoleDashboard(roles[0]),
-      request.url
-    )
+  const response = NextResponse.redirect(
+    new URL(destination, request.url)
   );
+
+  response.headers.set(
+    "Cache-Control",
+    "no-store"
+  );
+
+  return response;
 }

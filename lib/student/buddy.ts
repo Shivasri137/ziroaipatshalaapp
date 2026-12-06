@@ -7,7 +7,7 @@ export const actions=['explain','hint','example'] as const;
 export function buddyReply(input:unknown){
  if(!input||typeof input!=='object'||Array.isArray(input))return null;
  const x=input as Record<string,unknown>;
- if(Object.keys(x).length!==2||!Object.hasOwn(x,'topic')||!Object.hasOwn(x,'action'))return null;
+ if(Object.keys(x).length!==2||!Object.prototype.hasOwnProperty.call(x,'topic')||!Object.prototype.hasOwnProperty.call(x,'action'))return null;
  const topic=topics.find(t=>t.id===x.topic);
  const action=actions.find(a=>a===x.action);
  if(!topic||!action)return null;

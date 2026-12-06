@@ -103,7 +103,6 @@ export async function updateSession(
       .from("user_roles")
       .select("role")
       .eq("user_id", user.id);
-
     if (
   roleError ||
   !roles?.some(

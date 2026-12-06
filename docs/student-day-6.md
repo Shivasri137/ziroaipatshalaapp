@@ -1,0 +1,3 @@
+# Day 6 — Interactive activities (2026-12-06)
+Four formative activities across three starter courses: fruit sorting with drag/drop and select alternative, prompt blanks, Python matching, fixed-rule classifier simulation. Integrated into guided practice lessons. Local state only, no graded assessment or persistence; answers intentionally visible in client bundle for formative feedback. No external AI or student data.
+Verify all choices, wrong/correct feedback, reset, keyboard selection, drag/drop, mobile layout and lesson navigation. Run node --experimental-strip-types --test tests/student-activities.test.mts, npm run typecheck and npm run build. Runtime checks pending.

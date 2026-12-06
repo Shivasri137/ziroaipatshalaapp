@@ -1,0 +1,26 @@
+import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const configured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  );
+
+  return NextResponse.json(
+    {
+      status: configured ? "healthy" : "configuration_pending",
+      application: "ZIRO AI PATASHALA",
+      module: "Platform Management",
+      supabaseConfigured: configured,
+      timestamp: new Date().toISOString(),
+    },
+    {
+      status: configured ? 200 : 503,
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    }
+  );
+}

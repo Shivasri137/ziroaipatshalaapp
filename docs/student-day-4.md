@@ -1,0 +1,4 @@
+# Day 4 — Course catalog and enrollment boundary (2026-12-06)
+Public catalog derives 24 course previews from the existing curriculum; stable track-prefixed IDs, search, filters, course detail, objectives and suggested prerequisites. One unit maps to one preview course provisionally; reconcile with Module 2 courses/modules/lessons schema before importing data.
+Enrollment is deliberately disabled and performs no writes. Future POST /api/enrollments must derive student identity from the server session, verify consent, role, course publication and eligibility, enforce RLS and a unique student/course constraint, and handle duplicate requests atomically. No client student ID or age filter is authorization.
+Verify npm run typecheck and npm run build, then browse /student/courses, filter by track/difficulty, search Python, clear filters, open details and invalid IDs, verify disabled enrollment and mobile layout. Runtime verification pending.

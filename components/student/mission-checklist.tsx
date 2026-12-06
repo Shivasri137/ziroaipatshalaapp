@@ -1,0 +1,4 @@
+'use client';
+import {useState} from 'react';
+import {StudentCard,StudentProgress} from './ui';
+export default function MissionChecklist({steps}:{steps:readonly string[]}){const [done,setDone]=useState<number[]>([]);return <StudentCard><h2>Mission steps</h2><StudentProgress label="Preview checklist" value={done.length/steps.length*100}/>{steps.map((step,i)=><label key={i} className="zs-mission-step"><input type="checkbox" checked={done.includes(i)} onChange={e=>setDone(old=>e.target.checked?[...old,i]:old.filter(n=>n!==i))}/>{step}</label>)}<p role="status">{done.length===steps.length?'All steps checked. This is not a verified submission.':done.length+' of '+steps.length+' steps checked.'} Progress is not saved.</p><button className="zs-button" onClick={()=>setDone([])}>Reset checklist</button></StudentCard>;}

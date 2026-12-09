@@ -30,6 +30,7 @@ export default function LessonReader({ courseId, courseTitle, entry, track }: {
   const href = (id: string) => courseHref + '/lessons/' + id;
   const lessons = entry.chapters.flatMap(ch => ch.lessons);
   const practice = entry.lesson.id === 'practice';
+  const posterMission = practice && !entry.next && courseId === 'creator-prompts';
   const label = stepNames[entry.lesson.id as keyof typeof stepNames] ?? entry.lesson.title;
 
   return <div className="zs-lesson-flow">
@@ -50,16 +51,23 @@ export default function LessonReader({ courseId, courseTitle, entry, track }: {
       {practice && getActivities(courseId).map(a => <ActivityPlayer key={a.id} activity={a} />)}
     </article>
     <section className="zs-card zs-lesson-finish" aria-labelledby="next-lesson-title">
-      <div><h2 id="next-lesson-title">{entry.next ? 'Ready for the next step?' : 'You reached the last step'}</h2>
+      <div><h2 id="next-lesson-title">{posterMission ? 'Put your prompt to the test' : entry.next ? 'Ready for the next step?' : 'You reached the last step'}</h2>
+        {posterMission && <p>Write a prompt for a school poster, then spot what a prewritten sample got wrong.</p>}
         <button type="button" className="zs-button zs-lesson-secondary" aria-pressed={done} onClick={() => setDone(v => !v)}>
           {done ? '✓ Marked done' : 'Mark this step done'}
         </button>
         <p className="zs-muted" role="status">{done ? 'Marked done on this page only. Nothing is saved.' : 'Just practicing. This preview doesn’t save progress.'}</p>
       </div>
       <div className="zs-lesson-actions">
-        {entry.previous && <Link className="zs-button zs-lesson-secondary" href={href(entry.previous.id)}>Previous step</Link>}
-        {entry.next ? <Link className="zs-button" href={href(entry.next.id)}>Next: {stepNames[entry.next.id as keyof typeof stepNames] ?? entry.next.title} →</Link>
-          : <Link className="zs-button" href="/student/paths">Explore another path →</Link>}
+        {posterMission ? <>
+          <Link className="zs-button" href="/student/missions/poster/try">Try the 5-minute poster mission <span aria-hidden="true">→</span></Link>
+          <Link className="zs-button zs-lesson-secondary" href="/student/paths">Explore another path</Link>
+          {entry.previous && <Link className="zs-button zs-lesson-secondary" href={href(entry.previous.id)}>Previous step</Link>}
+        </> : <>
+          {entry.previous && <Link className="zs-button zs-lesson-secondary" href={href(entry.previous.id)}>Previous step</Link>}
+          {entry.next ? <Link className="zs-button" href={href(entry.next.id)}>Next: {stepNames[entry.next.id as keyof typeof stepNames] ?? entry.next.title} →</Link>
+            : <Link className="zs-button" href="/student/paths">Explore another path →</Link>}
+        </>}
       </div>
     </section>
   </div>;

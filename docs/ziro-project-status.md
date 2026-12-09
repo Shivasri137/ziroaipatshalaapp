@@ -32,3 +32,4 @@ Snapshot: December 9, 2026 (India time). A draft pull request or feature branch 
 - The lesson reader puts content first, shows named steps, and explicitly labels completion as preview-only.
 - Verified a production build, TypeScript and 25 unit tests. Browser smoke tests at 320, 390 and 1280 px checked keyboard path switching, lesson navigation, course filters and no write requests.
 - Account setup, hosted services, merging and deployment are outside this UI pass.
+- Creator practice now leads directly to the prewritten poster mission. Explorer can predict the fruit sorter’s mistake on a lime and learn why the rule fails.

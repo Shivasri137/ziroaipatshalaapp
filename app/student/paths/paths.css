@@ -46,3 +46,22 @@
  .zs-path-units{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:355px){.zs-track-option{grid-template-columns:49px minmax(0,1fr) auto}.zs-track-option .zs-track-state{max-width:48px}}
+
+/* The paths are a map of playable places, not a metrics screen. */
+.zs-journey-hero{background:radial-gradient(ellipse at 85% 110%,#9263a1,transparent 54%),#432b60;color:#fff8ee;position:relative;isolation:isolate;overflow:hidden}
+.zs-journey-hero::before{content:'';position:absolute;z-index:-1;width:240px;height:240px;border:1px dashed #f7daa980;border-radius:50%;right:-30px;top:-64px;transform:scaleX(1.4) rotate(-20deg)}
+.zs-journey-hero .zs-badge{background:#ffe1a9;color:#432b60}
+.zs-journey-hero p{color:#f9edf9}
+.zs-map-portal{display:flex;align-items:center;justify-content:center;gap:5px}
+.zs-map-portal span{display:block;max-width:88px;width:33%;background:#e9d4fb;border-radius:20px;transform:rotate(-10deg)}
+.zs-map-portal span:nth-child(2){background:#ffd9c7;transform:translateY(-14px) rotate(9deg)}
+.zs-map-portal span:nth-child(3){background:#d7e9ff;transform:rotate(15deg)}
+.zs-map-portal svg,.zs-path-glyph svg{width:100%;height:auto;display:block}
+.zs-path-glyph{display:grid;place-items:center;width:65px}.zs-first-lesson .zs-path-glyph{width:min(100%,95px);justify-self:center}
+.zs-track-option{--track-bg:#eedffb;--track-line:#58367c;--track-text:#4d3268}
+.zs-track-option[data-track=creator],.zs-first-lesson[data-track=creator]{--track-bg:#fce3d7;--track-line:#8d3851;--track-text:#743945}
+.zs-track-option[data-track=innovator],.zs-first-lesson[data-track=innovator]{--track-bg:#e4edff;--track-line:#435c88;--track-text:#293f64}
+.zs-track-option .zs-path-glyph{transition:transform .22s ease;transform-origin:center bottom}
+.zs-track-option:has(input:checked) .zs-path-glyph{transform:rotate(-8deg)}
+@media(max-width:560px){.zs-journey-hero{grid-template-columns:minmax(0,1fr) 92px}.zs-map-portal{flex-wrap:wrap}.zs-map-portal span{width:42px}.zs-map-portal span:nth-child(2){transform:translateY(6px) rotate(9deg)}.zs-map-portal span:nth-child(3){display:none}.zs-track-option .zs-path-glyph{grid-row:1/4;grid-column:1;width:100%;max-width:54px}}
+@media(prefers-reduced-motion:reduce){.zs-track-option .zs-path-glyph{transition:none}}

@@ -1,0 +1,36 @@
+.zp{--z-forest:#173c31;--z-deep:#102d25;--z-cream:#faf6e9;--z-sage:#e4efe7;--z-line:#ccdacf;color:#19342a;max-width:1050px;margin:0 auto;padding:0 0 1.5rem;font-family:Inter,system-ui,sans-serif}
+.zp-back{display:inline-flex;align-items:center;min-height:44px;color:#235b45;font-weight:700;text-underline-offset:4px}
+.zp-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--z-forest);color:#fffdf3;border-radius:24px;padding:clamp(1.5rem,5vw,4rem)}
+.zp-hero::before,.zp-hero::after{content:"";position:absolute;z-index:-1;border:1px solid #b8d6c362;border-radius:50%;width:23rem;height:23rem;right:-6rem;bottom:-11rem}
+.zp-hero::after{width:18rem;height:18rem;right:-4rem;bottom:-9rem;background:radial-gradient(circle at 40% 30%,#407b5c,#173c31 70%);border-color:#b8d6c347}
+.zp-kicker{display:flex;gap:.6rem;flex-wrap:wrap;font-size:.72rem;font-weight:800;letter-spacing:.11em}
+.zp-kicker span{padding:.42rem .66rem;border:1px solid #a9caac99;border-radius:999px}
+.zp-kicker span:first-child{background:#f4cf8b;color:var(--z-deep);border-color:#f4cf8b}
+.zp h1{font-size:clamp(2.3rem,6vw,4.75rem);line-height:.99;letter-spacing:-.055em;margin:1.2rem 0 .85rem;color:inherit}
+.zp p{margin:.5rem 0;line-height:1.58}.zp-hero p{max-width:34ch;color:#e8f1e9}
+.zp-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:1rem 0;padding:0}
+.zp-steps li{display:flex;align-items:center;gap:.48rem;padding:.55rem .7rem;min-height:46px;border-radius:12px;background:#edf1ed;color:#365345;font-size:.86rem;line-height:1.25;font-weight:650}
+.zp-steps li[aria-current]{background:var(--z-sage);color:var(--z-deep);box-shadow:inset 0 0 0 1px #7fa68e}
+.zp-steps span{display:grid;place-items:center;flex:none;width:1.4rem;height:1.4rem;border-radius:50%;background:#fff;font-size:.75rem}
+.zp-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr);gap:1rem;align-items:start}
+.zp-brief,.zp-panel{min-width:0;border-radius:19px;border:1px solid var(--z-line);padding:clamp(1rem,3vw,1.8rem)}
+.zp-brief{background:var(--z-cream);border-color:#e6d8b9}.zp-panel{background:#fff}
+.zp-label{color:#27634a;font-size:.7rem;font-weight:850;letter-spacing:.1em}
+.zp h2{margin:.45rem 0 .7rem;font-size:clamp(1.25rem,3vw,1.85rem);line-height:1.15;letter-spacing:-.025em}
+.zp dl{margin:.8rem 0 0}.zp dl div{padding:.55rem 0;border-top:1px solid #dfd3b9}
+.zp dt{font-size:.76rem;font-weight:750;color:#4a5e51}.zp dd{margin:.1rem 0 0;font-weight:700}
+.zp textarea{display:block;width:100%;box-sizing:border-box;min-height:106px;resize:vertical;padding:.65rem;border:1px solid #6d8978;border-radius:10px;background:#fbfdfa;color:#173c31;font:inherit}
+.zp-input-label,.zp legend{font-weight:750;display:block;margin:.85rem 0 .35rem}
+.zp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;margin-top:1rem}
+.zp button{min-height:44px;padding:.55rem .95rem;border:1px solid var(--z-forest);border-radius:10px;background:var(--z-forest);color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.zp button:disabled{background:#e2e9e3;border-color:#b8c7ba;color:#415748;cursor:not-allowed}.zp button.zp-secondary{background:#fff;color:var(--z-forest)}
+.zp-actions a{color:#235b45;font-weight:750;text-underline-offset:4px}
+.zp-sample{margin-top:.7rem;padding:1rem;border-radius:12px;background:var(--z-cream)}
+.zp-sample h3{font-size:1.2rem;margin:.25rem 0 .75rem;font-weight:800}
+.zp-sample button{display:block;text-align:left;width:100%;margin:.4rem 0;background:#fff;color:var(--z-forest);border-color:#9bae9c}
+.zp-sample button[aria-pressed=true]{background:var(--z-sage);border-color:#397357;box-shadow:inset 0 0 0 1px #397357}
+.zp-feedback{min-height:1.6rem;font-weight:650;color:#245c44}
+.zp blockquote{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f6f1;border-left:3px solid #78a287;margin:.75rem 0;padding:.65rem .9rem;border-radius:0 8px 8px 0}
+.zp fieldset{padding:0;border:0}.zp fieldset label{display:flex;align-items:center;gap:.65rem;min-height:44px}.zp input{accent-color:#25634b}
+.zp-footer{font-size:.82rem;color:#4a6255;padding:.5rem 0}.zp :focus-visible{outline:3px solid #27855a;outline-offset:3px}
+@media(max-width:660px){.zp-layout{grid-template-columns:1fr}.zp-steps li{align-items:flex-start;flex-direction:column;font-size:.75rem}.zp-hero::after{right:-11rem}.zp-hero::before{right:-13rem}}

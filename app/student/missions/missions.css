@@ -1,1 +1,36 @@
 .zs-mission-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.zs-mission-filters label{display:grid;gap:6px}.zs-mission-filters select{width:100%;min-height:44px;padding:8px;border:1px solid var(--zs-border,#DCE4DF);border-radius:8px;background:white;color:#202923}.zs-mission-step{display:flex;align-items:flex-start;gap:12px;padding:12px 0;min-height:44px}.zs-mission-step input{margin-top:4px;accent-color:#239B70}@media(max-width:600px){.zs-mission-filters{grid-template-columns:1fr}}
+/* Mission Lab catalog. Selectors are scoped so existing mission pages keep their styles. */
+.zm{--m-forest:#163a30;--m-ink:#17342a;--m-muted:#4b6255;--m-border:#d7e3d8;max-width:1080px;margin-inline:auto;color:var(--m-ink)}
+.zm-hero{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);align-items:center;gap:clamp(1rem,4vw,3rem);padding:clamp(1.2rem,4.5vw,3.5rem);border-radius:25px;background:#e4efe6;background-image:linear-gradient(140deg,#edf4e8,#dbeae2)}
+.zm-eyebrow{margin:0 0 .5rem;font-weight:800;font-size:.72rem;letter-spacing:.105em;color:#326047}
+.zm-hero h1{color:#163a30;font-size:clamp(2.35rem,5.8vw,4.9rem);line-height:.97;letter-spacing:-.065em;margin:0 0 1rem}
+.zm-hero-copy>p:not(.zm-eyebrow){max-width:37ch;color:#38584a;line-height:1.55;margin:0}
+.zm-jump,.zm-primary,.zm-card a{min-height:44px;display:inline-flex;align-items:center;gap:.6em;text-decoration:none;font-weight:750;text-underline-offset:4px}
+.zm-jump{color:#205f45;margin-top:.55rem}.zm-jump:hover,.zm-card a:hover{text-decoration:underline}
+.zm-feature{min-width:0;position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:#183f32;color:#fdf9ef;padding:clamp(1rem,3vw,1.6rem)}
+.zm-feature .zm-eyebrow{color:#f0d29b}.zm-feature h2{font-size:clamp(1.4rem,3vw,2.1rem);line-height:1.1;letter-spacing:-.04em;margin:0;color:inherit}.zm-feature-copy>p:not(.zm-eyebrow){color:#e1eee5;line-height:1.5;margin:.65rem 0 .85rem}
+.zm-feature-art{display:flex;justify-content:flex-end;align-items:center;gap:.45rem;min-height:66px;padding-right:.5rem;margin-bottom:.6rem}
+.zm-art-sheet{position:relative;display:grid;gap:4px;width:76px;transform:rotate(-10deg);background:#f5d488;color:#17342a;border-radius:5px;padding:8px;box-shadow:0 8px 18px #0d241d40}
+.zm-art-sheet b{font-size:.63rem;line-height:.95;letter-spacing:.04em}.zm-art-sheet i{width:80%;height:2px;background:#52715a}.zm-art-sheet i:last-child{width:60%}
+.zm-art-check{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:#c6e6af;color:#1a3a2b;font-weight:900;transform:rotate(10deg)}
+.zm-primary{padding:.55rem .8rem;border-radius:9px;background:#f5d488;color:#14352a}.zm-primary:hover{background:#fce6b0}
+.zm-library{margin-top:1.55rem;scroll-margin-top:1rem}.zm-library-heading{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:.5rem}.zm-library h2{color:inherit;font-size:clamp(1.55rem,3vw,2.3rem);line-height:1.1;letter-spacing:-.04em;margin:0}
+.zm-count{font-weight:750;color:#345843;background:#e8f0e8;border-radius:999px;margin:0;padding:.35rem .7rem;font-size:.82rem}
+.zm-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:.65rem;align-items:end;border:1px solid var(--m-border);background:white;border-radius:14px;padding:.8rem;margin:.85rem 0 1rem}
+.zm-filters label{font-weight:750;font-size:.85rem}.zm-filters select{display:block;width:100%;min-height:44px;margin-top:.28rem;border:1px solid #81998a;color:#17342a;background:#fff;border-radius:8px;padding:.48rem;font:inherit}
+.zm-clear{min-height:44px;border:1px solid #81998a;color:#23553f;background:#fff;border-radius:8px;padding:.48rem .7rem;font:inherit;font-weight:750}.zm-clear:disabled{background:#f1f4f1;color:#596c60;opacity:1}
+.zm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.8rem}.zm-card{display:flex;flex-direction:column;min-width:0;background:white;border:1px solid var(--m-border);border-radius:16px;padding:1rem}
+.zm-card-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.zm-time,.zm-meta{color:#3e5b4c;font-weight:700;font-size:.78rem}.zm-symbol{display:grid;place-items:center;background:#e1f0df;color:#214832;width:39px;height:39px;border-radius:10px;font-size:1.25rem}
+.zm-card[data-track=creator] .zm-symbol{background:#faedcb}.zm-card[data-track=innovator] .zm-symbol{background:#e8e5f4;color:#483d6a}
+.zm-meta{margin:.85rem 0 .28rem;text-transform:capitalize}.zm-card h3{color:inherit;font-size:1.13rem;line-height:1.22;margin:0}.zm-objective{color:var(--m-muted);line-height:1.5;margin:.5rem 0 .35rem}.zm-card a{color:#1d6043;align-self:flex-start;margin-top:auto}
+.zm-empty{border:1px dashed #87a594;border-radius:14px;padding:1rem;color:#365847}.zm-empty h3,.zm-empty p{margin:.28rem 0}.zm-note{color:#4b6255;font-size:.82rem;margin:1.1rem 0}
+.zm :focus-visible{outline:3px solid #267250;outline-offset:3px}
+@media(max-width:700px){.zm-hero{grid-template-columns:1fr}.zm-feature-art{min-height:auto;float:right;margin:0 0 .3rem .4rem}}
+@media(max-width:435px){.zm-filters{grid-template-columns:1fr}.zm-clear{justify-self:start}.zm-feature-art{display:none}}
+@media(min-width:1050px){.zm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.zm-guide{margin-top:1rem;background:#faf4e5;border:1px solid #e2d4b7;border-radius:13px;padding:.3rem .8rem}
+.zm-guide summary{display:flex;align-items:center;gap:.45rem;cursor:pointer;min-height:44px;font-weight:800;color:#254b3a;list-style:none}
+.zm-guide summary::-webkit-details-marker{display:none}.zm-guide summary::after{content:"+";margin-inline-start:auto;font-size:1.25rem}.zm-guide[open] summary::after{content:"−"}
+.zm-guide-mascot{display:grid;place-items:center;flex:none;width:34px;height:34px}.zm-guide-mascot svg{width:30px;height:30px}.zm-guide[open] .zm-guide-mascot{animation:zm-guide-nod .35s ease 1}
+.zm-guide ol{list-style:decimal;margin:.2rem 0 .6rem;padding-inline-start:1.6rem;color:#304e41}.zm-guide li{margin:.55rem 0;padding-left:.15rem}.zm-guide a{color:#1b6041;text-decoration:underline;text-underline-offset:3px}
+@keyframes zm-guide-nod{50%{transform:translateY(-3px) rotate(-6deg)}}@media(prefers-reduced-motion:reduce){.zm-guide[open] .zm-guide-mascot{animation:none}}

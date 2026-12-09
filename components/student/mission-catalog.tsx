@@ -45,6 +45,15 @@ export default function MissionCatalog() {
         </section>
       </header>
 
+      <details className="zm-guide">
+        <summary><span className="zm-guide-mascot" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 8V5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="16" cy="4" r="2" fill="#F5D488"/><rect x="5" y="8" width="22" height="18" rx="7" fill="#BDE4AA" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/><circle cx="20" cy="16" r="1.5" fill="currentColor"/><path d="M13 21q3 3 6 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></span> Show me around</summary>
+        <ol>
+          <li><strong>Try something quick.</strong> The gold <Link href="/student/missions/poster/try">Start practice</Link> button opens a five-minute challenge.</li>
+          <li><strong>Find a mission.</strong> Use <a href="#zm-track">Age track</a> for a suggestion or <a href="#zm-difficulty">Difficulty</a> for an easier or harder challenge.</li>
+          <li><strong>See all the choices again.</strong> Tap <a href="#zm-clear-filters">Clear filters</a>, then choose <em>Explore mission</em> on a card.</li>
+        </ol>
+      </details>
+
       <section id="mission-library" aria-labelledby="zm-library-title" className="zm-library">
         <div className="zm-library-heading">
           <div><p className="zm-eyebrow">FIND YOUR NEXT CHALLENGE</p><h2 id="zm-library-title">Mission library</h2></div>
@@ -53,7 +62,7 @@ export default function MissionCatalog() {
         <div className="zm-filters">
           <label htmlFor="zm-track">Age track<select id="zm-track" value={track} onChange={e => setTrack(e.target.value as TrackId | 'all')}><option value="all">All tracks</option>{Object.entries(tracks).map(([key, item]) => <option key={key} value={key}>{item.name} ({item.ages})</option>)}</select></label>
           <label htmlFor="zm-difficulty">Difficulty<select id="zm-difficulty" value={difficulty} onChange={e => setDifficulty(e.target.value as Difficulty | 'all')}><option value="all">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-          <button className="zm-clear" type="button" onClick={clear} disabled={!filtersActive}>Clear filters</button>
+          <button id="zm-clear-filters" className="zm-clear" type="button" onClick={clear} disabled={!filtersActive}>Clear filters</button>
         </div>
 
         {results.length ? <div className="zm-grid">

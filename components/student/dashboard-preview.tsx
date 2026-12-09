@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const starters = [
-  { name: 'Explorer', ages: '7–10', color: 'green', symbol: '01', skill: 'Tell a robot what to do', detail: 'Draw a story and put your instructions in order. You only need paper.', link: '/student/missions/story', button: 'Try a story mission' },
+  { name: 'Explorer', ages: '7–10', color: 'green', symbol: '01', skill: 'Tell a robot what to do', detail: 'Give a little robot instructions, watch it move, and fix a step if it gets stuck.', link: '/student/missions/story/robot', button: 'Play the robot lesson' },
   { name: 'Creator', ages: '11–14', color: 'gold', symbol: '02', skill: 'Catch a made-up fact', detail: 'Write a better prompt and check a poster against its source in five minutes.', link: '/student/missions/poster/try', button: 'Try the poster practice' },
   { name: 'Innovator', ages: '15–18', color: 'lavender', symbol: '03', skill: 'Build a tiny classifier', detail: 'Make a rule that sorts shapes, test it, and explain where it can go wrong.', link: '/student/missions/python-rule', button: 'Try a classifier mission' },
 ] as const;

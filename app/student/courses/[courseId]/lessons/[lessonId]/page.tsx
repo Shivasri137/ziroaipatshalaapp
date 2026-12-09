@@ -7,5 +7,5 @@ export function generateStaticParams(){return lessonParams();}
 export default async function LessonPage({params}:{params:Promise<{courseId:string;lessonId:string}>}){
  const {courseId,lessonId}=await params;const course=getCourse(courseId);const entry=getLesson(courseId,lessonId);
  if(!course||!entry)notFound();
- return <LessonReader key={courseId+'/'+lessonId} courseId={courseId} courseTitle={course.title} entry={entry}/>;
+ return <LessonReader key={courseId+'/'+lessonId} courseId={courseId} courseTitle={course.title} track={course.track} entry={entry}/>;
 }

@@ -39,3 +39,5 @@
 @media(max-width:900px){.zs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.ziro-student{grid-template-columns:minmax(0,1fr)}.zs-sidebar{padding:16px}.zs-brand{margin:0}.zs-menu{display:inline-flex;min-height:44px;align-items:center;border:1px solid var(--zs-soft);border-radius:8px;padding:8px 12px;color:white;background:transparent}.zs-nav{display:none;margin-top:16px}.zs-nav.zs-open{display:grid}.zs-main{padding:16px;gap:22px}.zs-header,.zs-footer{padding:16px}.zs-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.ziro-student *{scroll-behavior:auto!important}}
+
+.zs-track-art{width:100%;height:auto;max-height:240px;display:block}

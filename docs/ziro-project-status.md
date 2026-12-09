@@ -11,7 +11,7 @@ Snapshot: December 9, 2026 (India time). A draft pull request or feature branch 
 
 ## Ongoing
 
-- [ ] Child-first redesign of remaining student screens: learning paths, lesson and quiz flows, projects, progress, certificates, AI Buddy and profile. Use pictures and short steps for Explorer, practical guided missions for Creator, and greater independence and explanation for Innovator. Review language with educators and check keyboard use, focus, screen-reader names, contrast and small-phone layouts.
+- [ ] Child-first redesign of remaining student screens: quiz flows, projects, progress, certificates, AI Buddy and profile. Use pictures and short steps for Explorer, practical guided missions for Creator, and greater independence and explanation for Innovator. Review language with educators and check keyboard use, focus, screen-reader names, contrast and small-phone layouts.
 - [ ] Review parent, school and admin screens separately as adult tools; keep them straightforward and prevent them from looking like student workspaces.
 - [ ] Integrate student and platform branches on a development checkout after agreeing on one Next.js version. Leave draft PRs and production untouched until combined checks pass.
 - [ ] Confirm a shared development Supabase project or use a disposable local stack, run migrations and use fictional student, parent, school and admin accounts.
@@ -24,3 +24,11 @@ Snapshot: December 9, 2026 (India time). A draft pull request or feature branch 
 - [ ] Keep live AI disabled until age-appropriate behavior, handling of unsafe requests, privacy safeguards and an adult escalation path are tested. Avoid private learner details in AI prompts.
 - [ ] Review what learner data is necessary, who can see it, and how retention, deletion, access requests, logs and incidents will be handled. No real student data until these safeguards and parent/school onboarding are approved and tested.
 - [ ] Run full device/accessibility, integration and authorization checks; review a staging deployment, school-facing content and pilot setup before production release.
+
+## Student UI-only pass
+
+- Learning Paths has a no-age-input path picker, three child-friendly starters, an optional guide and a filtered topic map.
+- The Course Library distinguishes ready lessons from outlines and can filter to lessons children can actually play.
+- The lesson reader puts content first, shows named steps, and explicitly labels completion as preview-only.
+- Verified a production build, TypeScript and 25 unit tests. Browser smoke tests at 320, 390 and 1280 px checked keyboard path switching, lesson navigation, course filters and no write requests.
+- Account setup, hosted services, merging and deployment are outside this UI pass.

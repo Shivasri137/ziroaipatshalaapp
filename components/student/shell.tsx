@@ -49,7 +49,7 @@ export default function StudentShell({ children }: { children: ReactNode }) {
     </header>
     <div className="zs-workspace">
       <main id="student-main" tabIndex={-1} className="zs-main">{children}</main>
-      <footer className="zs-footer zs-play-footer"><span>ZIRO AI PATASHALA</span><span>Preview · No account data</span></footer>
+      <footer className="zs-footer zs-play-footer"><span>ZIRO AI PATASHALA</span><span>Student preview</span></footer>
     </div>
   </div>;
 }

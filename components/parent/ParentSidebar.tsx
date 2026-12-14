@@ -16,15 +16,15 @@ const navigation = [
   },
   {
     label: "Learning Progress",
-    href: "/parent#progress",
+    href: "/parent/learning",
   },
   {
     label: "Privacy and Consent",
     href: "/parent#consent",
   },
   {
-  label: "Reports & Analytics",
-  href: "/parent/reports",
+    label: "Reports & Analytics",
+    href: "/parent/reports",
   },
 ];
 

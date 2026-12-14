@@ -2,28 +2,32 @@
 const navigation = [
   {
     label: "Overview",
-    href: "#overview",
+    href: "/school#overview",
   },
   {
     label: "Students",
-    href: "#students",
+    href: "/school#students",
   },
   {
     label: "Batches",
-    href: "#batches",
+    href: "/school#batches",
   },
   {
     label: "Attendance",
-    href: "#attendance",
+    href: "/school#attendance",
   },
   {
     label: "Staff",
-    href: "#staff",
+    href: "/school#staff",
   },
   {
-  label: "Reports & Analytics",
-  href: "/school/reports",
-},
+    label: "Learning Analytics",
+    href: "/school/learning",
+  },
+  {
+    label: "Reports & Analytics",
+    href: "/school/reports",
+  },
 ];
 
 export default function SchoolSidebar() {

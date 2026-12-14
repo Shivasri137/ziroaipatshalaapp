@@ -2,36 +2,40 @@
 const navigation = [
   {
     label: "Overview",
-    href: "#overview",
+    href: "/admin#overview",
   },
   {
     label: "Schools",
-    href: "#schools",
+    href: "/admin#schools",
   },
   {
     label: "User Management",
-    href: "#users",
+    href: "/admin#users",
   },
   {
     label: "Role Management",
-    href: "#roles",
+    href: "/admin#roles",
   },
   {
     label: "Curriculum",
-    href: "#curriculum",
+    href: "/admin#curriculum",
   },
   {
     label: "Audit Logs",
-    href: "#audit",
+    href: "/admin#audit",
   },
   {
     label: "Security",
-    href: "#security",
+    href: "/admin#security",
   },
   {
-  label: "Reports & Analytics",
-  href: "/admin/reports",
-},
+    label: "Reports & Analytics",
+    href: "/admin/reports",
+  },
+  {
+    label: "Integration Status",
+    href: "/admin/integration",
+  },
 ];
 
 export default function AdminSidebar() {

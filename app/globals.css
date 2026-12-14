@@ -4,3 +4,65 @@ body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,Ar
 h1,h2,h3 { font-family:Manrope,Arial,sans-serif; }
 a:focus-visible,button:focus-visible { outline:3px solid var(--emerald); outline-offset:4px; }
 html { scroll-behavior:smooth; }
+/* M2.11 - Responsive accessibility foundation */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 0;
+}
+
+#parent-main,
+#school-main,
+#admin-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#parent-main img,
+#school-main img,
+#admin-main img {
+  max-width: 100%;
+  height: auto;
+}
+
+#parent-main input,
+#school-main input,
+#admin-main input,
+#parent-main select,
+#school-main select,
+#admin-main select {
+  max-width: 100%;
+}
+
+#parent-main input:focus-visible,
+#school-main input:focus-visible,
+#admin-main input:focus-visible,
+#parent-main select:focus-visible,
+#school-main select:focus-visible,
+#admin-main select:focus-visible {
+  outline: 3px solid var(--emerald);
+  outline-offset: 3px;
+}
+
+#parent-main,
+#school-main,
+#admin-main {
+  scroll-margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  #management-navigation *,
+  #parent-main *,
+  #school-main *,
+  #admin-main * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

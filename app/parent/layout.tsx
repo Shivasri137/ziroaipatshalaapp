@@ -1,9 +1,10 @@
-
 import type { ReactNode } from "react";
 
 import { requirePageRole } from "../../lib/auth/guards";
 
 import ParentSidebar from "../../components/parent/ParentSidebar";
+
+import ManagementShell from "../../components/platform/ManagementShell";
 
 export const dynamic = "force-dynamic";
 
@@ -19,15 +20,11 @@ export default async function ParentLayout({
   await requirePageRole(["parent"]);
 
   return (
-    <div className="min-h-screen bg-[#F5F7F4] text-[#202923] lg:flex">
-      <ParentSidebar />
-
-      <main
-        id="parent-main"
-        className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8"
-      >
-        {children}
-      </main>
-    </div>
+    <ManagementShell
+      mainId="parent-main"
+      sidebar={<ParentSidebar />}
+    >
+      {children}
+    </ManagementShell>
   );
 }

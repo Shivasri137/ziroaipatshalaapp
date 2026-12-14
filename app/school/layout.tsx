@@ -1,11 +1,10 @@
-
 import type { ReactNode } from "react";
 
-import {
-  requirePageRole,
-} from "../../lib/auth/guards";
+import { requirePageRole } from "../../lib/auth/guards";
 
 import SchoolSidebar from "../../components/school/SchoolSidebar";
+
+import ManagementShell from "../../components/platform/ManagementShell";
 
 export const dynamic = "force-dynamic";
 
@@ -21,15 +20,11 @@ export default async function SchoolLayout({
   await requirePageRole(["school"]);
 
   return (
-    <div className="min-h-screen bg-[#F5F7F4] text-[#202923] lg:flex">
-      <SchoolSidebar />
-
-      <main
-        id="school-main"
-        className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8"
-      >
-        {children}
-      </main>
-    </div>
+    <ManagementShell
+      mainId="school-main"
+      sidebar={<SchoolSidebar />}
+    >
+      {children}
+    </ManagementShell>
   );
 }

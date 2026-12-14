@@ -105,9 +105,9 @@ export async function updateSession(
       .eq("user_id", user.id);
     if (
   roleError ||
-  !roles?.some(
-    (item) => item.role === requiredRole
-  )
+  !roles ||
+  roles.length !== 1 ||
+  roles[0].role !== requiredRole
 ) {
   return redirectTo("/access-denied");
 }

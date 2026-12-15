@@ -1,4 +1,3 @@
-
 import type {
   ReportData,
 } from "../../lib/reports/types";
@@ -15,15 +14,17 @@ function StatCard({
 }) {
   return (
     <article
-      className="rounded-2xl border
+      className="min-w-0 rounded-2xl border
                  border-[#DCE4DF]
-                 bg-white p-5"
+                 bg-white p-4 sm:p-5"
     >
-      <p className="text-sm text-[#50665A]">
+      <p className="break-words text-sm text-[#50665A]">
         {title}
       </p>
 
-      <p className="mt-3 text-3xl font-bold text-[#153D32]">
+      <p className="mt-3 break-words text-2xl
+                    font-bold tabular-nums
+                    text-[#153D32] sm:text-3xl">
         {value}
       </p>
     </article>
@@ -35,11 +36,10 @@ export default function ReportDashboard({
 }: {
   report: ReportData;
 }) {
-  const exportParams =
-    new URLSearchParams({
-      from: report.range.from,
-      to: report.range.to,
-    });
+  const exportParams = new URLSearchParams({
+    from: report.range.from,
+    to: report.range.to,
+  });
 
   if (report.selectedSchool) {
     exportParams.set(
@@ -55,40 +55,46 @@ export default function ReportDashboard({
   const platform = report.platform;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
+    <div className="mx-auto w-full min-w-0
+                    max-w-7xl space-y-6 sm:space-y-8">
 
       <header
-        className="rounded-2xl
+        className="min-w-0 rounded-2xl
                    bg-[#153D32]
-                   p-6 text-white
-                   sm:p-8"
+                   p-4 text-white sm:p-8"
       >
         <p className="text-sm capitalize text-green-200">
           {report.role} Portal
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold">
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
           Reports & Analytics
         </h1>
 
-        <p className="mt-3 text-sm text-green-100">
+        <p className="mt-3 break-words text-sm text-green-100">
           {report.selectedSchool
             ? report.selectedSchool.name
             : "Authorized reporting overview"}
         </p>
 
         <p className="mt-2 text-sm text-green-100">
-          {report.range.from}
+          <time dateTime={report.range.from}>
+            {report.range.from}
+          </time>
           {" to "}
-          {report.range.to}
+          <time dateTime={report.range.to}>
+            {report.range.to}
+          </time>
         </p>
 
         <a
           href={`/${report.role}`}
-          className="mt-5 inline-block
-                     rounded-lg
-                     border border-white/30
-                     px-4 py-2 text-sm"
+          className="mt-5 inline-flex min-h-11
+                     items-center justify-center
+                     rounded-lg border border-white/40
+                     px-4 py-2 text-sm
+                     hover:bg-white/10
+                     focus-visible:outline-white"
         >
           Back to Dashboard
         </a>
@@ -98,29 +104,29 @@ export default function ReportDashboard({
 
       {!report.scopeAvailable && (
         <section
-          className="rounded-2xl
-                     border border-[#DCE4DF]
-                     bg-white p-8 text-center"
+          className="rounded-2xl border
+                     border-[#DCE4DF]
+                     bg-white p-5 text-center sm:p-8"
         >
           <h2 className="text-xl font-bold text-[#153D32]">
             Reporting Access Unavailable
           </h2>
 
           <p className="mt-3 text-sm text-[#50665A]">
-            No authorized reporting scope
-            is currently available.
-            Contact an authorized
-            administrator if necessary.
+            No authorized reporting scope is currently
+            available. Contact an authorized administrator
+            if necessary.
           </p>
         </section>
       )}
 
-      {attendance && (
+      {report.scopeAvailable && attendance && (
         <>
           <section
             aria-label="Attendance statistics"
-            className="grid grid-cols-2
-                       gap-4 xl:grid-cols-3"
+            className="grid min-w-0 grid-cols-1
+                       gap-3 sm:grid-cols-2
+                       xl:grid-cols-3 sm:gap-4"
           >
             <StatCard
               title="Attendance Rate"
@@ -157,15 +163,12 @@ export default function ReportDashboard({
             />
           </section>
 
-          <AttendanceChart
-            daily={report.daily}
-          />
+          <AttendanceChart daily={report.daily} />
 
           <p className="text-xs text-[#50665A]">
             Late arrivals count as attended.
-            Excused records are excluded
-            from the percentage. Statistics
-            represent recorded batch events,
+            Excused records are excluded from the percentage.
+            Statistics represent recorded batch events,
             not unique student school days.
           </p>
         </>
@@ -174,11 +177,15 @@ export default function ReportDashboard({
       {report.role === "school" &&
         report.scopeAvailable && (
           <section
-            className="rounded-2xl
-                       border border-[#DCE4DF]
-                       bg-white p-6"
+            aria-labelledby="batch-attendance-heading"
+            className="min-w-0 rounded-2xl border
+                       border-[#DCE4DF]
+                       bg-white p-4 sm:p-6"
           >
-            <h2 className="text-xl font-bold text-[#153D32]">
+            <h2
+              id="batch-attendance-heading"
+              className="text-xl font-bold text-[#153D32]"
+            >
               Batch-wise Attendance
             </h2>
 
@@ -187,44 +194,65 @@ export default function ReportDashboard({
                 No batches available.
               </p>
             ) : (
-              <div className="mt-5 overflow-x-auto">
+              <>
+                <p
+                  id="batch-scroll-help"
+                  className="mt-4 text-xs text-[#50665A]"
+                >
+                  Scroll horizontally to view all columns.
+                </p>
 
-                <table className="w-full min-w-[480px] text-left text-sm">
+                <div
+                  role="region"
+                  aria-label="Batch attendance table"
+                  aria-describedby="batch-scroll-help"
+                  tabIndex={0}
+                  className="mt-3 max-w-full overflow-x-auto
+                             rounded-lg
+                             focus-visible:outline-2
+                             focus-visible:outline-offset-2
+                             focus-visible:outline-[#153D32]"
+                >
+                  <table className="w-full min-w-[560px]
+                                    text-left text-sm">
 
-                  <thead className="bg-[#E5EEE8] text-[#153D32]">
-                    <tr>
-                      <th scope="col" className="p-3">
-                        Batch
-                      </th>
+                    <caption className="sr-only">
+                      Attendance statistics by authorized batch
+                    </caption>
 
-                      <th scope="col" className="p-3">
-                        Records
-                      </th>
+                    <thead className="bg-[#E5EEE8] text-[#153D32]">
+                      <tr>
+                        <th scope="col" className="p-3">
+                          Batch
+                        </th>
+                        <th scope="col" className="p-3">
+                          Records
+                        </th>
+                        <th scope="col" className="p-3">
+                          Present
+                        </th>
+                        <th scope="col" className="p-3">
+                          Absent
+                        </th>
+                        <th scope="col" className="p-3">
+                          Attendance
+                        </th>
+                      </tr>
+                    </thead>
 
-                      <th scope="col" className="p-3">
-                        Present
-                      </th>
-
-                      <th scope="col" className="p-3">
-                        Absent
-                      </th>
-
-                      <th scope="col" className="p-3">
-                        Attendance
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {report.batches.map(
-                      (batch, index) => (
+                    <tbody>
+                      {report.batches.map((batch, index) => (
                         <tr
                           key={index}
                           className="border-b border-[#DCE4DF]"
                         >
-                          <td className="p-3 font-medium">
+                          <th
+                            scope="row"
+                            className="max-w-[240px]
+                                       break-words p-3 font-medium"
+                          >
                             {batch.name}
-                          </td>
+                          </th>
 
                           <td className="p-3">
                             {batch.summary.total}
@@ -244,23 +272,22 @@ export default function ReportDashboard({
                               : `${batch.summary.percentage}%`}
                           </td>
                         </tr>
-                      )
-                    )}
-                  </tbody>
+                      ))}
+                    </tbody>
 
-                </table>
-
-              </div>
+                  </table>
+                </div>
+              </>
             )}
-
           </section>
         )}
 
-      {platform && (
+      {report.scopeAvailable && platform && (
         <>
           <section
             aria-label="Platform statistics"
-            className="grid grid-cols-2 gap-4"
+            className="grid min-w-0 grid-cols-1
+                       gap-3 sm:grid-cols-2 sm:gap-4"
           >
             <StatCard
               title="Current Total Schools"
@@ -284,48 +311,48 @@ export default function ReportDashboard({
           </section>
 
           <p className="text-xs text-[#50665A]">
-            School counts represent the
-            current platform state. Only
-            audit event counts use the
-            selected reporting date range.
+            School counts represent the current platform state.
+            Only audit event counts use the selected
+            reporting date range.
           </p>
         </>
       )}
 
       {report.scopeAvailable && (
         <section
-          className="rounded-2xl
-                     border border-[#DCE4DF]
-                     bg-white p-6"
+          className="min-w-0 rounded-2xl border
+                     border-[#DCE4DF]
+                     bg-white p-4 sm:p-6"
         >
           <h2 className="text-xl font-bold text-[#153D32]">
             Export Report
           </h2>
 
           <p className="mt-3 text-sm text-[#50665A]">
-            Download authorized aggregate
-            statistics as a CSV file.
-            Individual student records
-            and personal identifiers
-            are excluded.
+            Download authorized aggregate statistics
+            as a CSV file. Individual student records
+            and personal identifiers are excluded.
           </p>
 
           <a
             href={exportUrl}
-            className="mt-5 inline-block
-                       rounded-lg
-                       bg-[#153D32]
-                       px-5 py-3 text-sm
-                       text-white
-                       hover:bg-[#239B70]"
+            className="mt-5 flex min-h-11 w-full
+                       items-center justify-center
+                       rounded-lg bg-[#153D32]
+                       px-5 py-3 text-sm text-white
+                       hover:bg-[#205442]
+                       focus-visible:outline-2
+                       focus-visible:outline-offset-2
+                       focus-visible:outline-[#153D32]
+                       sm:inline-flex sm:w-auto"
           >
             Download CSV Report
           </a>
 
           <p className="mt-3 text-xs text-[#50665A]">
-            Downloaded reports may contain
-            sensitive aggregate information.
-            Store and share them securely.
+            Downloaded reports may contain sensitive
+            aggregate information. Store and share
+            them securely.
           </p>
         </section>
       )}
@@ -333,24 +360,22 @@ export default function ReportDashboard({
       <section
         className="rounded-2xl border
                    border-[#DCE4DF]
-                   bg-white p-6"
+                   bg-white p-4 sm:p-6"
       >
         <h2 className="text-xl font-bold text-[#153D32]">
           Learning Performance Analytics
         </h2>
 
         <p className="mt-3 text-sm text-[#50665A]">
-          Course completion, quiz scores,
-          mission progress and academic
-          performance analytics require
-          approved Module 1 integration.
-          No estimated or fabricated
-          learning statistics are displayed.
+          Course completion, quiz scores, mission progress
+          and academic performance analytics require
+          approved Module 1 integration. No estimated
+          or fabricated learning statistics are displayed.
         </p>
       </section>
 
       <footer className="pb-4 text-center text-xs text-[#50665A]">
-        ZIRO AI PATASHALA · Reports & Analytics
+        ZIRO AI PATASHALA &middot; Reports & Analytics
       </footer>
 
     </div>

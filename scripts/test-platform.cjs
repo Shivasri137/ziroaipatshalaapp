@@ -3,12 +3,14 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 
+const tsHook = "./scripts/register-platform-ts.cjs";
+
 const checks = [
   {
     name: "Authentication security tests",
     args: [
       "--require",
-      "./scripts/register-platform-ts.cjs",
+      tsHook,
       "--test",
       "tests/auth-security.test.ts",
     ],
@@ -17,14 +19,17 @@ const checks = [
     name: "API security tests",
     args: [
       "--require",
-      "./scripts/register-platform-ts.cjs",
+      tsHook,
       "--test",
       "tests/api-security.test.ts",
     ],
   },
   {
     name: "Service worker syntax",
-    args: ["--check", "public/sw.js"],
+    args: [
+      "--check",
+      "public/sw.js",
+    ],
   },
   {
     name: "PWA security tests",
@@ -34,10 +39,26 @@ const checks = [
     ],
   },
   {
+    name: "PWA hardening tests",
+    args: [
+      "--test",
+      "tests/pwa-hardening.test.cjs",
+    ],
+  },
+  {
+    name: "PWA manifest and icon tests",
+    args: [
+      "--require",
+      tsHook,
+      "--test",
+      "tests/pwa-manifest.test.ts",
+    ],
+  },
+  {
     name: "Storage validation tests",
     args: [
       "--require",
-      "./scripts/register-platform-ts.cjs",
+      tsHook,
       "--test",
       "tests/storage-validation.test.ts",
     ],
@@ -46,7 +67,7 @@ const checks = [
     name: "Storage metadata security tests",
     args: [
       "--require",
-      "./scripts/register-platform-ts.cjs",
+      tsHook,
       "--test",
       "tests/storage-metadata.test.ts",
     ],
@@ -55,7 +76,7 @@ const checks = [
     name: "Integration contract tests",
     args: [
       "--require",
-      "./scripts/register-platform-ts.cjs",
+      tsHook,
       "--test",
       "tests/integration.test.ts",
     ],
@@ -64,7 +85,7 @@ const checks = [
     name: "Reports and analytics security tests",
     args: [
       "--require",
-      "./scripts/register-platform-ts.cjs",
+      tsHook,
       "--test",
       "tests/reports-security.test.ts",
     ],
@@ -74,7 +95,7 @@ const checks = [
     args: [
       "--conditions=react-server",
       "--require",
-      "./scripts/register-platform-ts.cjs",
+      tsHook,
       "--test",
       "tests/reports-csv.test.ts",
     ],
@@ -83,12 +104,16 @@ const checks = [
 
 const results = [];
 
+const startedAt = Date.now();
+
 console.log("\nZIRO AI PATASHALA");
 console.log("Module 2 Regression Test Suite");
 console.log("================================\n");
 
 for (const check of checks) {
   console.log(`\nRunning: ${check.name}\n`);
+
+  const start = Date.now();
 
   const result = spawnSync(
     process.execPath,
@@ -101,11 +126,15 @@ for (const check of checks) {
   );
 
   const passed =
-    !result.error && result.status === 0;
+    !result.error &&
+    result.status === 0;
 
   results.push({
     name: check.name,
     status: passed ? "PASSED" : "FAILED",
+    duration: `${(
+      (Date.now() - start) / 1000
+    ).toFixed(2)}s`,
   });
 
   if (result.error) {
@@ -121,6 +150,18 @@ console.table(results);
 
 const failed = results.filter(
   (result) => result.status === "FAILED"
+);
+
+console.log(
+  `\nVerification groups: ${
+    results.length - failed.length
+  }/${results.length}`
+);
+
+console.log(
+  `Total duration: ${(
+    (Date.now() - startedAt) / 1000
+  ).toFixed(2)} seconds`
 );
 
 if (failed.length > 0) {

@@ -17,7 +17,7 @@ const OFFLINE_HTML = `<!DOCTYPE html>
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: 16px;
       background: #F5F7F4;
       color: #202923;
       font-family: Arial, sans-serif;
@@ -27,17 +27,23 @@ const OFFLINE_HTML = `<!DOCTYPE html>
       width: 100%;
       max-width: 460px;
       background: white;
-      padding: 32px;
+      padding: 24px;
       border: 1px solid #DCE4DF;
       border-radius: 24px;
     }
 
-    h1 { color: #153D32; }
+    h1 {
+      color: #153D32;
+      overflow-wrap: break-word;
+    }
 
     p { line-height: 1.7; }
 
     a {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
       background: #153D32;
       color: white;
       padding: 14px 22px;
@@ -51,14 +57,18 @@ const OFFLINE_HTML = `<!DOCTYPE html>
     }
 
     small { color: #53645A; }
+
+    @media (min-width: 640px) {
+      main { padding: 32px; }
+    }
   </style>
 </head>
 
 <body>
-  <main>
+  <main aria-labelledby="offline-heading">
     <small>ZIRO AI PATASHALA</small>
 
-    <h1>You are offline</h1>
+    <h1 id="offline-heading">You are offline</h1>
 
     <p>
       An internet connection is required to access
@@ -83,6 +93,25 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+function isExcludedPath(pathname) {
+  const excluded = [
+    "/api",
+    "/auth",
+    "/_next",
+    "/pwa",
+    "/login",
+    "/access-denied",
+  ];
+
+  const normalized = pathname.toLowerCase();
+
+  return excluded.some(
+    (prefix) =>
+      normalized === prefix ||
+      normalized.startsWith(prefix + "/")
+  );
+}
+
 function isSameOriginNavigation(request) {
   if (request.method !== "GET") {
     return false;
@@ -92,9 +121,43 @@ function isSameOriginNavigation(request) {
     return false;
   }
 
-  const url = new URL(request.url);
+  let url;
 
-  return url.origin === self.location.origin;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return false;
+  }
+
+  if (url.origin !== self.location.origin) {
+    return false;
+  }
+
+  let pathname;
+
+  try {
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    return false;
+  }
+
+  if (isExcludedPath(pathname)) {
+    return false;
+  }
+
+  if (url.searchParams.has("_rsc")) {
+    return false;
+  }
+
+  if (
+    request.headers?.has("RSC") ||
+    request.headers?.has("Next-Router-Prefetch") ||
+    request.headers?.has("Next-Router-State-Tree")
+  ) {
+    return false;
+  }
+
+  return true;
 }
 
 function offlineResponse() {
@@ -106,7 +169,7 @@ function offlineResponse() {
         "text/html; charset=utf-8",
 
       "Cache-Control":
-        "private, no-store",
+        "private, no-store, max-age=0",
 
       "X-Content-Type-Options":
         "nosniff",
@@ -114,12 +177,22 @@ function offlineResponse() {
       "Referrer-Policy":
         "no-referrer",
 
+      "Cross-Origin-Resource-Policy":
+        "same-origin",
+
+      "X-Frame-Options":
+        "DENY",
+
+      "Permissions-Policy":
+        "camera=(), microphone=(), geolocation=()",
+
       "Content-Security-Policy":
         "default-src 'none'; " +
         "style-src 'unsafe-inline'; " +
         "base-uri 'none'; " +
         "form-action 'none'; " +
-        "frame-ancestors 'none'",
+        "frame-ancestors 'none'; " +
+        "object-src 'none'",
     },
   });
 }

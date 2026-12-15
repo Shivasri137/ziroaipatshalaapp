@@ -15,25 +15,72 @@ export default function PWARegistration() {
       return;
     }
 
+    let cancelled = false;
+
     async function register() {
       try {
-        const existing =
-          await navigator.serviceWorker.getRegistration("/");
+        const expectedScope = new URL(
+          "/",
+          window.location.origin
+        ).href;
 
-        const worker =
-          existing?.active ??
-          existing?.waiting ??
-          existing?.installing;
+        const expectedScript = new URL(
+          "/sw.js",
+          window.location.origin
+        ).href;
 
-        if (worker) {
-          const workerUrl = new URL(worker.scriptURL);
+        const registrations =
+          await navigator.serviceWorker.getRegistrations();
 
-          if (workerUrl.pathname !== "/sw.js") {
+        if (cancelled) {
+          return;
+        }
+
+        for (const registration of registrations) {
+          const workers = [
+            registration.active,
+            registration.waiting,
+            registration.installing,
+          ];
+
+          if (registration.scope !== expectedScope) {
             console.warn(
-              "Existing service worker requires review."
+              "Existing service worker scope requires review."
             );
+
             return;
           }
+
+          for (const worker of workers) {
+            if (
+              worker &&
+              worker.scriptURL !== expectedScript
+            ) {
+              console.warn(
+                "Existing service worker requires review."
+              );
+
+              return;
+            }
+          }
+        }
+
+        const controller =
+          navigator.serviceWorker.controller;
+
+        if (
+          controller &&
+          controller.scriptURL !== expectedScript
+        ) {
+          console.warn(
+            "Existing service worker controller requires review."
+          );
+
+          return;
+        }
+
+        if (cancelled) {
+          return;
         }
 
         await navigator.serviceWorker.register(
@@ -51,6 +98,10 @@ export default function PWARegistration() {
     }
 
     void register();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return null;

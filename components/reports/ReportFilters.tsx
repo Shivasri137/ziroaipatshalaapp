@@ -1,7 +1,12 @@
+import type { ReportData } from "../../lib/reports/types";
 
-import type {
-  ReportData,
-} from "../../lib/reports/types";
+const inputClass =
+  "mt-2 block min-h-11 w-full min-w-0 max-w-full " +
+  "rounded-lg border border-[#DCE4DF] bg-white " +
+  "px-3 py-3 text-base sm:text-sm " +
+  "focus-visible:outline-2 " +
+  "focus-visible:outline-offset-2 " +
+  "focus-visible:outline-[#153D32]";
 
 export default function ReportFilters({
   report,
@@ -16,17 +21,31 @@ export default function ReportFilters({
     <form
       method="GET"
       action={`/${report.role}/reports`}
-      className="rounded-2xl border
+      aria-labelledby="report-filters-heading"
+      aria-describedby="report-filters-help"
+      className="min-w-0 rounded-2xl border
                  border-[#DCE4DF]
-                 bg-white p-5"
+                 bg-white p-4 sm:p-6"
     >
-      <h2 className="text-lg font-bold text-[#153D32]">
+      <h2
+        id="report-filters-heading"
+        className="text-lg font-bold text-[#153D32]"
+      >
         Report Filters
       </h2>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <p
+        id="report-filters-help"
+        className="mt-2 text-sm text-[#50665A]"
+      >
+        Select a reporting period of up to 90 days.
+        Dates use UTC calendar days.
+      </p>
 
-        <div>
+      <div className="mt-5 grid grid-cols-1
+                      gap-4 sm:grid-cols-2">
+
+        <div className="min-w-0">
           <label
             htmlFor="report-from"
             className="block text-sm font-medium"
@@ -40,16 +59,12 @@ export default function ReportFilters({
             type="date"
             required
             max={today}
-            defaultValue={
-              report.range.from
-            }
-            className="mt-2 w-full rounded-lg
-                       border border-[#DCE4DF]
-                       p-3 text-sm"
+            defaultValue={report.range.from}
+            className={inputClass}
           />
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="report-to"
             className="block text-sm font-medium"
@@ -63,19 +78,14 @@ export default function ReportFilters({
             type="date"
             required
             max={today}
-            defaultValue={
-              report.range.to
-            }
-            className="mt-2 w-full rounded-lg
-                       border border-[#DCE4DF]
-                       p-3 text-sm"
+            defaultValue={report.range.to}
+            className={inputClass}
           />
         </div>
 
         {report.role === "school" &&
           report.schools.length > 0 && (
-            <div className="sm:col-span-2">
-
+            <div className="min-w-0 sm:col-span-2">
               <label
                 htmlFor="report-school"
                 className="block text-sm font-medium"
@@ -86,44 +96,56 @@ export default function ReportFilters({
               <select
                 id="report-school"
                 name="school"
-                defaultValue={
-                  report.selectedSchool?.id
-                }
-                className="mt-2 w-full rounded-lg
-                           border border-[#DCE4DF]
-                           p-3 text-sm"
+                defaultValue={report.selectedSchool?.id}
+                className={inputClass}
               >
-                {report.schools.map(
-                  (school) => (
-                    <option
-                      key={school.id}
-                      value={school.id}
-                    >
-                      {school.name}
-                    </option>
-                  )
-                )}
+                {report.schools.map((school) => (
+                  <option
+                    key={school.id}
+                    value={school.id}
+                  >
+                    {school.name}
+                  </option>
+                ))}
               </select>
             </div>
           )}
-
       </div>
 
-      <button
-        type="submit"
-        className="mt-5 rounded-lg
-                   bg-[#153D32]
-                   px-5 py-3 text-sm
-                   text-white
-                   hover:bg-[#239B70]"
-      >
-        Generate Report
-      </button>
+      <div className="mt-5 flex flex-col
+                      gap-3 sm:flex-row">
 
-      <p className="mt-3 text-xs text-[#50665A]">
-        Maximum reporting range: 90 days.
-        Dates use UTC calendar days.
-      </p>
+        <button
+          type="submit"
+          className="min-h-11 w-full rounded-lg
+                     bg-[#153D32] px-5 py-3
+                     text-sm font-semibold text-white
+                     hover:bg-[#205442]
+                     focus-visible:outline-2
+                     focus-visible:outline-offset-2
+                     focus-visible:outline-[#153D32]
+                     sm:w-auto"
+        >
+          Generate Report
+        </button>
+
+        <a
+          href={`/${report.role}/reports`}
+          className="flex min-h-11 w-full
+                     items-center justify-center
+                     rounded-lg border border-[#DCE4DF]
+                     px-5 py-3 text-sm font-medium
+                     text-[#153D32]
+                     hover:bg-[#E5EEE8]
+                     focus-visible:outline-2
+                     focus-visible:outline-offset-2
+                     focus-visible:outline-[#153D32]
+                     sm:w-auto"
+        >
+          Reset Filters
+        </a>
+
+      </div>
     </form>
   );
 }

@@ -43,6 +43,15 @@ const checks = [
     ],
   },
   {
+  name: "Storage metadata security tests",
+  args: [
+    "--require",
+    "./scripts/register-platform-ts.cjs",
+    "--test",
+    "tests/storage-metadata.test.ts",
+  ],
+},
+  {
     name: "Integration contract tests",
     args: [
       "--require",

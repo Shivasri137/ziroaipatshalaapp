@@ -1,9 +1,3 @@
-
-import {
-  NextRequest,
-  NextResponse,
-} from "next/server";
-
 import {
   requireRole,
   AuthorizationError,
@@ -17,16 +11,18 @@ import {
   ReportInputError,
 } from "../../../lib/reports/date-range";
 
+import {
+  apiResponse,
+  apiError,
+} from "../../../lib/api/responses";
+
+import {
+  getReportParameters,
+} from "../../../lib/api/report-parameters";
+
 export const dynamic = "force-dynamic";
 
-const headers = {
-  "Cache-Control": "private, no-store",
-  "X-Content-Type-Options": "nosniff",
-};
-
-export async function GET(
-  request: NextRequest
-) {
+export async function GET(request: Request) {
   try {
     const { role } = await requireRole([
       "parent",
@@ -38,69 +34,39 @@ export async function GET(
       throw new AuthorizationError(403);
     }
 
-    const params =
-      request.nextUrl.searchParams;
-
-    for (const key of params.keys()) {
-      if (
-        !["from", "to", "school"].includes(key) ||
-        params.getAll(key).length > 1
-      ) {
-        throw new ReportInputError(
-          "Invalid report parameters"
-        );
-      }
-    }
+    const options = getReportParameters(
+      request,
+      role
+    );
 
     const report = await getReport(
       role,
-      {
-        from:
-          params.get("from") ?? undefined,
-
-        to:
-          params.get("to") ?? undefined,
-
-        school:
-          params.get("school") ?? undefined,
-      }
+      options
     );
 
     if (!report.scopeAvailable) {
-      return NextResponse.json(
+      return apiResponse(
         {
           success: false,
-          error:
-            "Reporting access unavailable",
+          error: "Reporting access unavailable",
         },
-        {
-          status: 403,
-          headers,
-        }
+        403
       );
     }
 
-    return NextResponse.json(
-      {
-        success: true,
-        role: report.role,
-        range: report.range,
-        attendance: report.attendance,
-        daily: report.daily,
-        batches: report.batches,
-        platform: report.platform,
-      },
-      {
-        status: 200,
-        headers,
-      }
-    );
+    return apiResponse({
+      success: true,
+      role: report.role,
+      range: report.range,
+      attendance: report.attendance,
+      daily: report.daily,
+      batches: report.batches,
+      platform: report.platform,
+    });
 
   } catch (error) {
-    if (
-      error instanceof AuthorizationError
-    ) {
-      return NextResponse.json(
+    if (error instanceof AuthorizationError) {
+      return apiResponse(
         {
           success: false,
           error:
@@ -108,38 +74,23 @@ export async function GET(
               ? "Authentication required"
               : "Report access denied",
         },
-        {
-          status: error.status,
-          headers,
-        }
+        error.status
       );
     }
 
-    if (
-      error instanceof ReportInputError
-    ) {
-      return NextResponse.json(
+    if (error instanceof ReportInputError) {
+      return apiResponse(
         {
           success: false,
           error: error.message,
         },
-        {
-          status: 400,
-          headers,
-        }
+        400
       );
     }
 
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          "Unable to generate report",
-      },
-      {
-        status: 500,
-        headers,
-      }
+    return apiError(
+      error,
+      "Unable to generate report"
     );
   }
 }

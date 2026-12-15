@@ -1,7 +1,5 @@
-import { NextResponse } from "next/server";
-
 import {
-  AuthorizationError,
+  requireRole,
 } from "../../../../lib/auth/guards";
 
 import {
@@ -12,56 +10,42 @@ import {
   STORAGE_FEATURES,
 } from "../../../../lib/storage/types";
 
+import {
+  apiResponse,
+  apiError,
+} from "../../../../lib/api/responses";
+
+import {
+  validateQueryParameters,
+} from "../../../../lib/api/validation";
+
 export const dynamic = "force-dynamic";
 
-const headers = {
-  "Cache-Control": "private, no-store",
-  "X-Content-Type-Options": "nosniff",
-};
-
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    await requireRole([
+      "student",
+      "parent",
+      "school",
+      "admin",
+    ]);
+
+    validateQueryParameters(request);
+
     const files = await listAuthorizedFiles();
 
-    return NextResponse.json(
-      {
-        success: true,
-        files,
-        count: files.length,
-        limit: 100,
-        features: STORAGE_FEATURES,
-      },
-      {
-        status: 200,
-        headers,
-      }
-    );
-  } catch (error) {
-    if (error instanceof AuthorizationError) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            error.status === 401
-              ? "Authentication required"
-              : "Access denied",
-        },
-        {
-          status: error.status,
-          headers,
-        }
-      );
-    }
+    return apiResponse({
+      success: true,
+      files,
+      count: files.length,
+      limit: 100,
+      features: STORAGE_FEATURES,
+    });
 
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Unable to retrieve files",
-      },
-      {
-        status: 500,
-        headers,
-      }
+  } catch (error) {
+    return apiError(
+      error,
+      "Unable to retrieve files"
     );
   }
 }

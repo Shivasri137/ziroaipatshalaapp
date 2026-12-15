@@ -1,6 +1,6 @@
 import "server-only";
 
-import { NextResponse } from "next/server";
+import { apiResponse } from "../api/responses";
 
 type StorageOperation =
   | "upload"
@@ -10,18 +10,12 @@ type StorageOperation =
 export function disabledStorageOperation(
   operation: StorageOperation
 ) {
-  return NextResponse.json(
+  return apiResponse(
     {
       success: false,
       operation,
       error: "This storage operation is disabled",
     },
-    {
-      status: 503,
-      headers: {
-        "Cache-Control": "private, no-store",
-        "X-Content-Type-Options": "nosniff",
-      },
-    }
+    503
   );
 }

@@ -1,6 +1,3 @@
-
-import { NextResponse } from "next/server";
-
 import {
   requireRole,
   AuthorizationError,
@@ -10,13 +7,18 @@ import {
   getPermissions,
 } from "../../../../lib/auth/permissions";
 
+import {
+  apiResponse,
+  apiError,
+} from "../../../../lib/api/responses";
+
+import {
+  validateQueryParameters,
+} from "../../../../lib/api/validation";
+
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const headers = {
-    "Cache-Control": "no-store",
-  };
-
+export async function GET(request: Request) {
   try {
     const { user, role } = await requireRole([
       "student",
@@ -25,39 +27,33 @@ export async function GET() {
       "admin",
     ]);
 
-    return NextResponse.json(
-      {
-        authenticated: true,
-        user: {
-          id: user.id,
-          role,
-        },
-        permissions: getPermissions(role),
+    validateQueryParameters(request);
+
+    return apiResponse({
+      authenticated: true,
+      user: {
+        id: user.id,
+        role,
       },
-      { headers }
-    );
+      permissions: getPermissions(role),
+    });
 
   } catch (error) {
     if (error instanceof AuthorizationError) {
-      return NextResponse.json(
+      return apiResponse(
         {
-          error: error.message,
+          error:
+            error.status === 401
+              ? "Authentication required"
+              : "Access denied",
         },
-        {
-          status: error.status,
-          headers,
-        }
+        error.status
       );
     }
 
-    return NextResponse.json(
-      {
-        error: "Unable to verify authorization",
-      },
-      {
-        status: 500,
-        headers,
-      }
+    return apiError(
+      error,
+      "Unable to verify authorization"
     );
   }
 }

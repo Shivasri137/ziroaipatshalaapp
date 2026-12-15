@@ -1,8 +1,4 @@
-
-import {
-  NextRequest,
-  NextResponse,
-} from "next/server";
+import { NextResponse } from "next/server";
 
 import {
   requireRole,
@@ -21,16 +17,22 @@ import {
   createReportCsv,
 } from "../../../../lib/reports/csv";
 
+import {
+  apiResponse,
+  apiError,
+} from "../../../../lib/api/responses";
+
+import {
+  createApiHeaders,
+} from "../../../../lib/api/headers";
+
+import {
+  getReportParameters,
+} from "../../../../lib/api/report-parameters";
+
 export const dynamic = "force-dynamic";
 
-const headers = {
-  "Cache-Control": "private, no-store",
-  "X-Content-Type-Options": "nosniff",
-};
-
-export async function GET(
-  request: NextRequest
-) {
+export async function GET(request: Request) {
   try {
     const { role } = await requireRole([
       "parent",
@@ -42,32 +44,14 @@ export async function GET(
       throw new AuthorizationError(403);
     }
 
-    const params =
-      request.nextUrl.searchParams;
-
-    for (const key of params.keys()) {
-      if (
-        !["from", "to", "school"].includes(key) ||
-        params.getAll(key).length > 1
-      ) {
-        throw new ReportInputError(
-          "Invalid export parameters"
-        );
-      }
-    }
+    const options = getReportParameters(
+      request,
+      role
+    );
 
     const report = await getReport(
       role,
-      {
-        from:
-          params.get("from") ?? undefined,
-
-        to:
-          params.get("to") ?? undefined,
-
-        school:
-          params.get("school") ?? undefined,
-      }
+      options
     );
 
     if (!report.scopeAvailable) {
@@ -82,25 +66,18 @@ export async function GET(
     return new NextResponse(csv, {
       status: 200,
 
-      headers: {
-        ...headers,
-
+      headers: createApiHeaders({
         "Content-Type":
           "text/csv; charset=utf-8",
 
         "Content-Disposition":
           `attachment; filename="${filename}"`,
-
-        "Cross-Origin-Resource-Policy":
-          "same-origin",
-      },
+      }),
     });
 
   } catch (error) {
-    if (
-      error instanceof AuthorizationError
-    ) {
-      return NextResponse.json(
+    if (error instanceof AuthorizationError) {
+      return apiResponse(
         {
           success: false,
           error:
@@ -108,38 +85,23 @@ export async function GET(
               ? "Authentication required"
               : "Export access denied",
         },
-        {
-          status: error.status,
-          headers,
-        }
+        error.status
       );
     }
 
-    if (
-      error instanceof ReportInputError
-    ) {
-      return NextResponse.json(
+    if (error instanceof ReportInputError) {
+      return apiResponse(
         {
           success: false,
           error: error.message,
         },
-        {
-          status: 400,
-          headers,
-        }
+        400
       );
     }
 
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          "Unable to export report",
-      },
-      {
-        status: 500,
-        headers,
-      }
+    return apiError(
+      error,
+      "Unable to export report"
     );
   }
 }

@@ -1,28 +1,33 @@
-
-import { NextResponse } from "next/server";
-
 import {
-  AuthorizationError,
+  requireRole,
 } from "../../../../lib/auth/guards";
 
 import {
   getParentDashboard,
 } from "../../../../lib/parent/queries";
 
+import {
+  apiResponse,
+  apiError,
+} from "../../../../lib/api/responses";
+
+import {
+  validateQueryParameters,
+} from "../../../../lib/api/validation";
+
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const headers = {
-    "Cache-Control": "private, no-store",
-    "X-Content-Type-Options": "nosniff",
-  };
-
+export async function GET(request: Request) {
   try {
+    await requireRole(["parent"]);
+
+    validateQueryParameters(request);
+
     const dashboard =
       await getParentDashboard();
 
-    // Do not expose student identifiers
-    // for inaccessible child relationships.
+    // Never expose student identifiers
+    // for inaccessible relationships.
 
     const children = dashboard.children.map(
       ({ studentId, ...child }) => ({
@@ -33,41 +38,16 @@ export async function GET() {
       })
     );
 
-    return NextResponse.json(
-      {
-        success: true,
-        children,
-        summary: dashboard.summary,
-      },
-      {
-        status: 200,
-        headers,
-      }
-    );
+    return apiResponse({
+      success: true,
+      children,
+      summary: dashboard.summary,
+    });
 
   } catch (error) {
-    if (error instanceof AuthorizationError) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: error.message,
-        },
-        {
-          status: error.status,
-          headers,
-        }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Unable to retrieve parent information",
-      },
-      {
-        status: 500,
-        headers,
-      }
+    return apiError(
+      error,
+      "Unable to retrieve parent information"
     );
   }
 }

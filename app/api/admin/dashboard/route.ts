@@ -1,53 +1,47 @@
-
-import { NextResponse } from "next/server";
-
 import {
   AuthorizationError,
+  requireRole,
 } from "../../../../lib/auth/guards";
 
 import {
   getAdminDashboard,
 } from "../../../../lib/admin/queries";
 
+import {
+  apiResponse,
+  apiError,
+} from "../../../../lib/api/responses";
+
+import {
+  validateQueryParameters,
+} from "../../../../lib/api/validation";
+
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-
-  const headers = {
-    "Cache-Control": "private, no-store",
-    "X-Content-Type-Options": "nosniff",
-  };
-
+export async function GET(request: Request) {
   try {
+    await requireRole(["admin"]);
 
-    const dashboard =
-      await getAdminDashboard();
+    validateQueryParameters(request);
 
-    return NextResponse.json(
-      {
-        success: true,
+    const dashboard = await getAdminDashboard();
 
-        summary: dashboard.summary,
+    return apiResponse({
+      success: true,
 
-        managementMode: "read_only",
+      summary: dashboard.summary,
 
-        privilegedWritesEnabled: false,
+      managementMode: "read_only",
 
-        schoolDirectoryTruncated:
-          dashboard.schoolDirectoryTruncated,
-      },
-      {
-        status: 200,
-        headers,
-      }
-    );
+      privilegedWritesEnabled: false,
+
+      schoolDirectoryTruncated:
+        dashboard.schoolDirectoryTruncated,
+    });
 
   } catch (error) {
-
-    if (
-      error instanceof AuthorizationError
-    ) {
-      return NextResponse.json(
+    if (error instanceof AuthorizationError) {
+      return apiResponse(
         {
           success: false,
 
@@ -56,24 +50,13 @@ export async function GET() {
               ? "Authentication required"
               : "Admin access denied",
         },
-        {
-          status: error.status,
-          headers,
-        }
+        error.status
       );
     }
 
-    return NextResponse.json(
-      {
-        success: false,
-
-        error:
-          "Unable to retrieve platform information",
-      },
-      {
-        status: 500,
-        headers,
-      }
+    return apiError(
+      error,
+      "Unable to retrieve platform information"
     );
   }
 }

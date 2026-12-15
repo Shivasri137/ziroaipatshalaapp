@@ -1,17 +1,25 @@
-
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 
 const checks = [
-    {
+  {
     name: "Authentication security tests",
     args: [
       "--require",
       "./scripts/register-platform-ts.cjs",
       "--test",
       "tests/auth-security.test.ts",
+    ],
+  },
+  {
+    name: "API security tests",
+    args: [
+      "--require",
+      "./scripts/register-platform-ts.cjs",
+      "--test",
+      "tests/api-security.test.ts",
     ],
   },
   {
@@ -28,7 +36,6 @@ const checks = [
   {
     name: "Storage validation tests",
     args: [
-      "--experimental-specifier-resolution=node",
       "--require",
       "./scripts/register-platform-ts.cjs",
       "--test",
@@ -38,7 +45,6 @@ const checks = [
   {
     name: "Integration contract tests",
     args: [
-      "--experimental-specifier-resolution=node",
       "--require",
       "./scripts/register-platform-ts.cjs",
       "--test",
@@ -58,10 +64,7 @@ for (const check of checks) {
 
   const result = spawnSync(
     process.execPath,
-    check.args.filter(
-      (arg) =>
-        arg !== "--experimental-specifier-resolution=node"
-    ),
+    check.args,
     {
       cwd: root,
       stdio: "inherit",

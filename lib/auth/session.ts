@@ -1,19 +1,18 @@
 
 import "server-only";
-import { createClient } from "../supabase/server";
 
-export type AppRole =
-  | "student"
-  | "parent"
-  | "school"
-  | "admin";
+import {
+  createClient,
+} from "../supabase/server";
 
-const validRoles: AppRole[] = [
-  "student",
-  "parent",
-  "school",
-  "admin",
-];
+import {
+  resolveSingleRole,
+  type AppRole,
+} from "./role-validation";
+
+export type {
+  AppRole,
+} from "./role-validation";
 
 export async function getSessionUser() {
   const supabase = await createClient();
@@ -30,7 +29,8 @@ export async function getSessionUser() {
   return user;
 }
 
-export async function getUserRoles(): Promise<AppRole[]> {
+export async function getUserRoles():
+  Promise<AppRole[]> {
   const supabase = await createClient();
 
   const {
@@ -47,13 +47,13 @@ export async function getUserRoles(): Promise<AppRole[]> {
     .select("role")
     .eq("user_id", user.id);
 
-  if (error || !data) {
+  if (error) {
     return [];
   }
 
-  return data
-    .map((item) => item.role as AppRole)
-    .filter((role) => validRoles.includes(role));
+  const role = resolveSingleRole(data);
+
+  return role === null ? [] : [role];
 }
 
 export async function hasRole(
@@ -61,13 +61,19 @@ export async function hasRole(
 ): Promise<boolean> {
   const roles = await getUserRoles();
 
-  return roles.includes(role);
+  return (
+    roles.length === 1 &&
+    roles[0] === role
+  );
 }
 
 export function getRoleDashboard(
   role: AppRole
 ): string {
-  const dashboards: Record<AppRole, string> = {
+  const dashboards: Record<
+    AppRole,
+    string
+  > = {
     student: "/student",
     parent: "/parent",
     school: "/school",

@@ -1,14 +1,26 @@
-import { createServerClient } from "@supabase/ssr";
+
+import "server-only";
+
+import {
+  createServerClient,
+} from "@supabase/ssr";
+
 import { cookies } from "next/headers";
 
 export async function createClient() {
   const cookieStore = await cookies();
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const url =
+    process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  const key =
+    process.env
+      .NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
-    throw new Error("Missing Supabase environment variables");
+    throw new Error(
+      "Missing Supabase environment variables"
+    );
   }
 
   return createServerClient(url, key, {
@@ -16,14 +28,22 @@ export async function createClient() {
       getAll() {
         return cookieStore.getAll();
       },
+
       setAll(cookiesToSet) {
         try {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
+          cookiesToSet.forEach(
+            ({ name, value, options }) =>
+              cookieStore.set(
+                name,
+                value,
+                options
+              )
           );
         } catch {
-          // Server Components cannot modify cookies.
-          // Session refresh will be handled separately.
+          // Server Components cannot
+          // modify response cookies.
+          // Session refresh is handled
+          // through the proxy.
         }
       },
     },

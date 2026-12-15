@@ -1,5 +1,8 @@
 
-import type { AppRole } from "./session";
+import {
+  isAppRole,
+  type AppRole,
+} from "./role-validation";
 
 export type Permission =
   | "profile:read"
@@ -52,11 +55,20 @@ export function hasPermission(
   role: AppRole,
   permission: Permission
 ): boolean {
-  return rolePermissions[role].includes(permission);
+  if (!isAppRole(role)) {
+    return false;
+  }
+
+  return rolePermissions[role]
+    .includes(permission);
 }
 
 export function getPermissions(
   role: AppRole
 ): Permission[] {
+  if (!isAppRole(role)) {
+    return [];
+  }
+
   return [...rolePermissions[role]];
 }

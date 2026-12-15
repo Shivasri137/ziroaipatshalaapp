@@ -5,6 +5,15 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 
 const checks = [
+    {
+    name: "Authentication security tests",
+    args: [
+      "--require",
+      "./scripts/register-platform-ts.cjs",
+      "--test",
+      "tests/auth-security.test.ts",
+    ],
+  },
   {
     name: "Service worker syntax",
     args: ["--check", "public/sw.js"],

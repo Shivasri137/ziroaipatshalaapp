@@ -2,37 +2,48 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "../../lib/supabase/server";
 
-export async function login(formData: FormData) {
-  const email = String(
-    formData.get("email") ?? ""
-  ).trim();
+import {
+  createClient,
+} from "../../lib/supabase/server";
 
-  const password = String(
-    formData.get("password") ?? ""
-  );
+import {
+  validateLoginForm,
+} from "../../lib/auth/login-validation";
 
-  if (
-    !email ||
-    !email.includes("@") ||
-    email.length > 254 ||
-    !password ||
-    password.length > 1024
-  ) {
+export async function login(
+  formData: FormData
+) {
+  const credentials =
+    validateLoginForm(formData);
+
+  if (!credentials) {
     redirect("/login?error=invalid_input");
   }
 
-  const supabase = await createClient();
+  let authenticated = false;
 
-  const { error } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+  try {
+    const supabase = await createClient();
 
-  if (error) {
-    redirect("/login?error=authentication_failed");
+    const { data, error } =
+      await supabase.auth.signInWithPassword(
+        credentials
+      );
+
+    authenticated = Boolean(
+      !error &&
+      data.user &&
+      data.session
+    );
+  } catch {
+    authenticated = false;
+  }
+
+  if (!authenticated) {
+    redirect(
+      "/login?error=authentication_failed"
+    );
   }
 
   redirect("/auth/redirect");

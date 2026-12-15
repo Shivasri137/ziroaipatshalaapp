@@ -1,32 +1,77 @@
 
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "../../../lib/supabase/server";
+import {
+  NextRequest,
+  NextResponse,
+} from "next/server";
 
-export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
+import {
+  createClient,
+} from "../../../lib/supabase/server";
 
-  if (origin !== new URL(request.url).origin) {
+export const dynamic = "force-dynamic";
+
+const headers = {
+  "Cache-Control":
+    "private, no-store, max-age=0",
+
+  "X-Content-Type-Options":
+    "nosniff",
+};
+
+export async function POST(
+  request: NextRequest
+) {
+  const origin =
+    request.headers.get("origin");
+
+  const expectedOrigin =
+    new URL(request.url).origin;
+
+  if (
+    !origin ||
+    origin !== expectedOrigin
+  ) {
     return NextResponse.json(
       { error: "Forbidden" },
-      { status: 403 }
+      {
+        status: 403,
+        headers,
+      }
     );
   }
 
-  const supabase = await createClient();
+  try {
+    const supabase = await createClient();
 
-  const { error } = await supabase.auth.signOut({
-    scope: "local",
-  });
+    const { error } =
+      await supabase.auth.signOut({
+        scope: "local",
+      });
 
-  if (error) {
+    if (error) {
+      return NextResponse.json(
+        { error: "Unable to sign out" },
+        {
+          status: 500,
+          headers,
+        }
+      );
+    }
+
+    return NextResponse.redirect(
+      new URL("/login", request.url),
+      {
+        status: 303,
+        headers,
+      }
+    );
+  } catch {
     return NextResponse.json(
       { error: "Unable to sign out" },
-      { status: 500 }
+      {
+        status: 503,
+        headers,
+      }
     );
   }
-
-  return NextResponse.redirect(
-    new URL("/login", request.url),
-    303
-  );
 }

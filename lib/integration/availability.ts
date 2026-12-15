@@ -1,6 +1,8 @@
 import {
   INTEGRATION_VERSION,
   INTEGRATION_ROLES,
+  LEARNING_REPORT_ROLES,
+  INTEGRATION_BLOCKERS,
   type IntegrationRole,
   type LearningReportRole,
   type IntegrationStatus,
@@ -18,36 +20,36 @@ export function isIntegrationRole(
 export function isLearningReportRole(
   role: unknown
 ): role is LearningReportRole {
-  return role === "parent" || role === "school";
+  return LEARNING_REPORT_ROLES.some(
+    (allowedRole) => allowedRole === role
+  );
 }
 
 export function getIntegrationStatus(
-  role: IntegrationRole
+  role: unknown
 ): IntegrationStatus {
-  return {
+  if (!isIntegrationRole(role)) {
+    throw new Error("Invalid integration role");
+  }
+
+  return Object.freeze({
     version: INTEGRATION_VERSION,
     role,
     learningDataAvailable: false,
     verifiedRecordsAvailable: false,
     writesEnabled: false,
     status: "awaiting_integration",
-    blockers: [
-      "PERSISTENCE_PENDING",
-      "IDENTITY_VERIFICATION_PENDING",
-      "CONSENT_REVIEW_PENDING",
-      "SCHOOL_ISOLATION_PENDING",
-      "SECURITY_TESTING_PENDING",
-    ],
-  };
+    blockers: INTEGRATION_BLOCKERS,
+  });
 }
 
 export function getUnavailableLearningData():
   UnavailableLearningData {
-  return {
+  return Object.freeze({
     status: "unavailable",
     reason: "PERSISTENCE_PENDING",
     metrics: null,
     source: null,
     verifiedAt: null,
-  };
+  });
 }

@@ -7,6 +7,7 @@ import {
 
 import {
   INTEGRATION_ROLES,
+  LEARNING_REPORT_ROLES,
 } from "./contracts";
 
 import {
@@ -30,10 +31,9 @@ export async function requireIntegrationUser() {
 }
 
 export async function requireLearningReportUser() {
-  const context = await requireRole([
-    "parent",
-    "school",
-  ]);
+  const context = await requireRole(
+    LEARNING_REPORT_ROLES
+  );
 
   if (!isLearningReportRole(context.role)) {
     throw new AuthorizationError(403);

@@ -43,14 +43,14 @@ const checks = [
     ],
   },
   {
-  name: "Storage metadata security tests",
-  args: [
-    "--require",
-    "./scripts/register-platform-ts.cjs",
-    "--test",
-    "tests/storage-metadata.test.ts",
-  ],
-},
+    name: "Storage metadata security tests",
+    args: [
+      "--require",
+      "./scripts/register-platform-ts.cjs",
+      "--test",
+      "tests/storage-metadata.test.ts",
+    ],
+  },
   {
     name: "Integration contract tests",
     args: [
@@ -58,6 +58,25 @@ const checks = [
       "./scripts/register-platform-ts.cjs",
       "--test",
       "tests/integration.test.ts",
+    ],
+  },
+  {
+    name: "Reports and analytics security tests",
+    args: [
+      "--require",
+      "./scripts/register-platform-ts.cjs",
+      "--test",
+      "tests/reports-security.test.ts",
+    ],
+  },
+  {
+    name: "CSV export security tests",
+    args: [
+      "--conditions=react-server",
+      "--require",
+      "./scripts/register-platform-ts.cjs",
+      "--test",
+      "tests/reports-csv.test.ts",
     ],
   },
 ];

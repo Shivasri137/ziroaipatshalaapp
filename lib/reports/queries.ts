@@ -1,10 +1,11 @@
-
 import "server-only";
-
 import {
-  requireRole,
-  AuthorizationError,
-} from "../auth/guards";
+  validateReportPage,
+  validateReportCollection,
+} from "./pagination";
+import { createPlatformSummary } from "./platform-summary";
+
+import { requireRole, AuthorizationError } from "../auth/guards";
 
 import {
   getDateRange,
@@ -16,6 +17,11 @@ import {
   summarizeAttendance,
   summarizeDaily,
 } from "./calculations";
+
+import {
+  validateScopeIds,
+  assertRecordsInScope,
+} from "./scope-validation";
 
 import type {
   AttendanceRecord,
@@ -30,10 +36,9 @@ const MAX_ROWS = 20000;
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type ReportClient =
-  Awaited<
-    ReturnType<typeof requireRole>
-  >["supabase"];
+type ReportClient = Awaited<
+  ReturnType<typeof requireRole>
+>["supabase"];
 
 interface ReportOptions {
   from?: string;
@@ -41,14 +46,12 @@ interface ReportOptions {
   school?: string;
 }
 
-interface SchoolAttendanceRecord
-  extends AttendanceRecord {
+interface SchoolAttendanceRecord extends AttendanceRecord {
   batch_id: string;
   student_id: string;
 }
 
-interface ParentAttendanceRecord
-  extends AttendanceRecord {
+interface ParentAttendanceRecord extends AttendanceRecord {
   student_id: string;
 }
 
@@ -68,18 +71,16 @@ async function readAll<T>(
     offset <= MAX_ROWS;
     offset += PAGE_SIZE
   ) {
-    const { data, error } =
-      await fetchPage(
-        offset,
-        offset + PAGE_SIZE - 1
-      );
+    const { data, error } = await fetchPage(
+      offset,
+      offset + PAGE_SIZE - 1
+    );
 
     if (error || !data) {
-      throw new Error(
-        "Unable to retrieve report records"
-      );
+      throw new Error("Unable to retrieve report records");
     }
 
+    validateReportPage(data, records.length);
     records.push(...data);
 
     if (records.length > MAX_ROWS) {
@@ -93,24 +94,20 @@ async function readAll<T>(
     }
   }
 
-  throw new ReportInputError(
-    "Report limit exceeded"
-  );
+  throw new ReportInputError("Report limit exceeded");
 }
 
 function appendBounded<T>(
   target: T[],
   source: T[]
-) {
-  if (
-    target.length + source.length >
-    MAX_ROWS
-  ) {
+): void {
+  if (target.length + source.length > MAX_ROWS) {
     throw new ReportInputError(
       "Report limit exceeded. Select a shorter date range."
     );
   }
 
+  validateReportCollection(target.length, source.length);
   target.push(...source);
 }
 
@@ -123,11 +120,11 @@ function sameIds(
 
   return (
     a.size === b.size &&
-    Array.from(a).every(
-      (id) => b.has(id)
-    )
+    Array.from(a).every((id) => b.has(id))
   );
 }
+
+// PARENT AUTHORIZATION
 
 async function getParentStudentIds(
   supabase: ReportClient,
@@ -145,28 +142,20 @@ async function getParentStudentIds(
       .range(from, to)
   );
 
-  const linkedIds = Array.from(
-    new Set(
-      links.map(
-        (link) => link.student_id
-      )
-    )
+  const linkedIds = validateScopeIds(
+    links.map((link) => link.student_id)
   );
 
   const authorizedIds: string[] = [];
 
-  // Existing student_profiles RLS requires
-  // verified parent access and granted consent.
+  // Student profile RLS enforces parent access and consent.
 
   for (
     let index = 0;
     index < linkedIds.length;
     index += 100
   ) {
-    const ids = linkedIds.slice(
-      index,
-      index + 100
-    );
+    const ids = linkedIds.slice(index, index + 100);
 
     const profiles = await readAll<{
       id: string;
@@ -181,14 +170,22 @@ async function getParentStudentIds(
 
     appendBounded(
       authorizedIds,
-      profiles.map(
-        (profile) => profile.id
-      )
+      profiles.map((profile) => profile.id)
     );
   }
 
-  return authorizedIds;
+  assertRecordsInScope(
+    authorizedIds.map((id) => ({
+      student_id: id,
+    })),
+    "student_id",
+    linkedIds
+  );
+
+  return validateScopeIds(authorizedIds);
 }
+
+// SCHOOL AUTHORIZATION
 
 async function getAuthorizedSchools(
   supabase: ReportClient,
@@ -211,8 +208,8 @@ async function getAuthorizedSchools(
   );
 
   const allowedIds = new Set(
-    memberships.map(
-      (member) => member.school_id
+    validateScopeIds(
+      memberships.map((member) => member.school_id)
     )
   );
 
@@ -229,13 +226,8 @@ async function getAuthorizedSchools(
   );
 
   return schools
-    .filter(
-      (school) =>
-        allowedIds.has(school.id)
-    )
-    .sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
+    .filter((school) => allowedIds.has(school.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 async function getSchoolStudentIds(
@@ -255,21 +247,70 @@ async function getSchoolStudentIds(
       .range(from, to)
   );
 
-  return Array.from(
-    new Set(
-      members.map(
-        (member) => member.user_id
-      )
-    )
+  return validateScopeIds(
+    members.map((member) => member.user_id)
   );
 }
+
+// SCHOOL BATCH AUTHORIZATION
+
+async function getSchoolBatches(
+  supabase: ReportClient,
+  schoolId: string
+): Promise<{ id: string; name: string }[]> {
+  const batches = await readAll<{
+    id: string;
+    name: string;
+    school_id: string;
+  }>((from, to) =>
+    supabase
+      .from("batches")
+      .select("id, name, school_id")
+      .eq("school_id", schoolId)
+      .order("id")
+      .range(from, to)
+  );
+
+  const allowedSchools = validateScopeIds([schoolId]);
+
+  for (const batch of batches) {
+    if (
+      !batch ||
+      typeof batch.school_id !== "string" ||
+      !allowedSchools.includes(
+        batch.school_id.toLowerCase()
+      ) ||
+      typeof batch.name !== "string" ||
+      batch.name.trim().length === 0 ||
+      batch.name.length > 150
+    ) {
+      throw new Error("Invalid school batch record");
+    }
+  }
+
+  const ids = validateScopeIds(
+    batches.map((batch) => batch.id)
+  );
+
+  if (ids.length !== batches.length) {
+    throw new Error("Duplicate school batch identifier");
+  }
+
+  return batches.map((batch) => ({
+    id: batch.id.toLowerCase(),
+    name: batch.name,
+  }));
+}
+
+// MAIN REPORT ENGINE
 
 export async function getReport(
   expectedRole: ReportRole,
   options: ReportOptions = {}
 ): Promise<ReportData> {
-  const { user, supabase } =
-    await requireRole([expectedRole]);
+  const { user, supabase } = await requireRole([
+    expectedRole,
+  ]);
 
   const range = getDateRange(
     options.from,
@@ -287,12 +328,18 @@ export async function getReport(
 
   if (
     options.school !== undefined &&
-    !UUID_PATTERN.test(options.school)
+    (
+      typeof options.school !== "string" ||
+      options.school.length !== 36 ||
+      !UUID_PATTERN.test(options.school)
+    )
   ) {
     throw new ReportInputError(
       "Invalid school selection"
     );
   }
+
+  const selectedSchoolId = options.school?.toLowerCase();
 
   const result: ReportData = {
     role: expectedRole,
@@ -309,14 +356,12 @@ export async function getReport(
   // PARENT REPORTS
 
   if (expectedRole === "parent") {
-    const studentIds =
-      await getParentStudentIds(
-        supabase,
-        user.id
-      );
+    const studentIds = await getParentStudentIds(
+      supabase,
+      user.id
+    );
 
-    const records:
-      ParentAttendanceRecord[] = [];
+    const records: ParentAttendanceRecord[] = [];
 
     for (
       let index = 0;
@@ -328,79 +373,66 @@ export async function getReport(
         index + 100
       );
 
-      const rows =
-        await readAll<ParentAttendanceRecord>(
-          (from, to) =>
-            supabase
-              .from("attendance")
-              .select(
-                "student_id, attendance_date, status"
-              )
-              .in("student_id", ids)
-              .gte(
-                "attendance_date",
-                range.from
-              )
-              .lte(
-                "attendance_date",
-                range.to
-              )
-              .order("id")
-              .range(from, to)
-        );
+      const rows = await readAll<ParentAttendanceRecord>(
+        (from, to) =>
+          supabase
+            .from("attendance")
+            .select(
+              "student_id, attendance_date, status"
+            )
+            .in("student_id", ids)
+            .gte("attendance_date", range.from)
+            .lte("attendance_date", range.to)
+            .order("id")
+            .range(from, to)
+      );
+
+      assertRecordsInScope(
+        rows,
+        "student_id",
+        ids
+      );
 
       appendBounded(records, rows);
     }
 
     // Recheck parent access and consent.
 
-    const currentIds =
-      await getParentStudentIds(
-        supabase,
-        user.id
-      );
+    const currentIds = await getParentStudentIds(
+      supabase,
+      user.id
+    );
 
-    if (
-      !sameIds(
-        studentIds,
-        currentIds
-      )
-    ) {
+    if (!sameIds(studentIds, currentIds)) {
       throw new AuthorizationError(403);
     }
 
-    result.scopeAvailable =
-      studentIds.length > 0;
+    result.scopeAvailable = studentIds.length > 0;
 
     if (result.scopeAvailable) {
-      result.attendance =
-        summarizeAttendance(records);
-
-      result.daily =
-        summarizeDaily(records);
+      result.attendance = summarizeAttendance(records);
+      result.daily = summarizeDaily(records);
     }
   }
 
   // SCHOOL REPORTS
 
   if (expectedRole === "school") {
-    const schools =
-      await getAuthorizedSchools(
-        supabase,
-        user.id
-      );
+    const schools = await getAuthorizedSchools(
+      supabase,
+      user.id
+    );
 
     result.schools = schools;
 
-    const selected = options.school
+    const selected = selectedSchoolId
       ? schools.find(
-          (school) =>
-            school.id === options.school
+          (school) => school.id === selectedSchoolId
         )
       : schools[0];
 
     if (
-      options.school !== undefined &&
+      selectedSchoolId !== undefined &&
       !selected
     ) {
       throw new AuthorizationError(403);
@@ -409,36 +441,25 @@ export async function getReport(
     if (selected) {
       const schoolId = selected.id;
 
-      const studentIds =
-        await getSchoolStudentIds(
-          supabase,
-          schoolId
-        );
+      const studentIds = await getSchoolStudentIds(
+        supabase,
+        schoolId
+      );
 
-      const studentSet =
-        new Set(studentIds);
+      const studentSet = new Set(studentIds);
 
-      const batches = await readAll<{
-        id: string;
-        name: string;
-      }>((from, to) =>
-        supabase
-          .from("batches")
-          .select("id, name")
-          .eq("school_id", schoolId)
-          .order("id")
-          .range(from, to)
+      const batches = await getSchoolBatches(
+        supabase,
+        schoolId
       );
 
       const batchIds = batches.map(
         (batch) => batch.id
       );
 
-      const batchSet =
-        new Set(batchIds);
+      const batchSet = new Set(batchIds);
 
-      const records:
-        SchoolAttendanceRecord[] = [];
+      const records: SchoolAttendanceRecord[] = [];
 
       for (
         let index = 0;
@@ -459,28 +480,28 @@ export async function getReport(
                   "batch_id, student_id, attendance_date, status"
                 )
                 .in("batch_id", ids)
-                .gte(
-                  "attendance_date",
-                  range.from
-                )
-                .lte(
-                  "attendance_date",
-                  range.to
-                )
+                .gte("attendance_date", range.from)
+                .lte("attendance_date", range.to)
                 .order("id")
                 .range(from, to)
           );
+
+        assertRecordsInScope(
+          rows,
+          "batch_id",
+          ids
+        );
+
+        validateScopeIds(
+          rows.map((record) => record.student_id)
+        );
 
         appendBounded(
           records,
           rows.filter(
             (record) =>
-              studentSet.has(
-                record.student_id
-              ) &&
-              batchSet.has(
-                record.batch_id
-              )
+              studentSet.has(record.student_id) &&
+              batchSet.has(record.batch_id)
           )
         );
       }
@@ -492,9 +513,7 @@ export async function getReport(
 
       for (const record of records) {
         const entries =
-          grouped.get(
-            record.batch_id
-          ) ?? [];
+          grouped.get(record.batch_id) ?? [];
 
         entries.push(record);
 
@@ -504,7 +523,7 @@ export async function getReport(
         );
       }
 
-      // Recheck school and student scope.
+      // Recheck school, student and batch scope.
 
       const currentSchools =
         await getAuthorizedSchools(
@@ -518,15 +537,22 @@ export async function getReport(
           schoolId
         );
 
+      const currentBatches =
+        await getSchoolBatches(
+          supabase,
+          schoolId
+        );
+
+      const currentBatchIds = currentBatches.map(
+        (batch) => batch.id
+      );
+
       if (
         !currentSchools.some(
-          (school) =>
-            school.id === schoolId
+          (school) => school.id === schoolId
         ) ||
-        !sameIds(
-          studentIds,
-          currentStudentIds
-        )
+        !sameIds(studentIds, currentStudentIds) ||
+        !sameIds(batchIds, currentBatchIds)
       ) {
         throw new AuthorizationError(403);
       }
@@ -535,8 +561,7 @@ export async function getReport(
 
       result.selectedSchool =
         currentSchools.find(
-          (school) =>
-            school.id === schoolId
+          (school) => school.id === schoolId
         ) ?? null;
 
       result.scopeAvailable = true;
@@ -550,10 +575,9 @@ export async function getReport(
       result.batches = batches.map(
         (batch) => ({
           name: batch.name,
-          summary:
-            summarizeAttendance(
-              grouped.get(batch.id) ?? []
-            ),
+          summary: summarizeAttendance(
+            grouped.get(batch.id) ?? []
+          ),
         })
       );
     }
@@ -562,50 +586,46 @@ export async function getReport(
   // ADMIN REPORTS
 
   if (expectedRole === "admin") {
-    const [
-      total,
-      active,
-      inactive,
-      audit,
-    ] = await Promise.all([
-      supabase
-        .from("schools")
-        .select("id", {
-          count: "exact",
-          head: true,
-        }),
+    const [total, active, inactive, audit] =
+      await Promise.all([
+        supabase
+          .from("schools")
+          .select("id", {
+            count: "exact",
+            head: true,
+          }),
 
-      supabase
-        .from("schools")
-        .select("id", {
-          count: "exact",
-          head: true,
-        })
-        .eq("is_active", true),
+        supabase
+          .from("schools")
+          .select("id", {
+            count: "exact",
+            head: true,
+          })
+          .eq("is_active", true),
 
-      supabase
-        .from("schools")
-        .select("id", {
-          count: "exact",
-          head: true,
-        })
-        .eq("is_active", false),
+        supabase
+          .from("schools")
+          .select("id", {
+            count: "exact",
+            head: true,
+          })
+          .eq("is_active", false),
 
-      supabase
-        .from("audit_logs")
-        .select("id", {
-          count: "exact",
-          head: true,
-        })
-        .gte(
-          "created_at",
-          `${range.from}T00:00:00.000Z`
-        )
-        .lt(
-          "created_at",
-          getExclusiveEnd(range.to)
-        ),
-    ]);
+        supabase
+          .from("audit_logs")
+          .select("id", {
+            count: "exact",
+            head: true,
+          })
+          .gte(
+            "created_at",
+            `${range.from}T00:00:00.000Z`
+          )
+          .lt(
+            "created_at",
+            getExclusiveEnd(range.to)
+          ),
+      ]);
 
     if (
       total.error ||
@@ -624,18 +644,19 @@ export async function getReport(
 
     result.scopeAvailable = true;
 
-    result.platform = {
-      totalSchools: total.count,
-      activeSchools: active.count,
-      inactiveSchools: inactive.count,
-      auditEvents: audit.count,
-    };
+    result.platform = createPlatformSummary(
+      total.count,
+      active.count,
+      inactive.count,
+      audit.count
+    );
   }
 
-  // Final account and role verification.
+  // FINAL ACCOUNT AND ROLE VERIFICATION
 
-  const current =
-    await requireRole([expectedRole]);
+  const current = await requireRole([
+    expectedRole,
+  ]);
 
   if (current.user.id !== user.id) {
     throw new AuthorizationError(403);

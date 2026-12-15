@@ -11,9 +11,12 @@ import {
 } from "../../../lib/reports/queries";
 
 import {
-  getSingleParam,
   ReportInputError,
 } from "../../../lib/reports/date-range";
+
+import {
+  validateReportFilters,
+} from "../../../lib/reports/filters";
 
 import ReportDashboard from "../../../components/reports/ReportDashboard";
 
@@ -34,14 +37,15 @@ export default async function ParentReports({
   try {
     const params = await searchParams;
 
-    const report = await getReport(
-      "parent",
-      {
-        from: getSingleParam(params.from),
-        to: getSingleParam(params.to),
-        school: getSingleParam(params.school),
-      }
-    );
+    const filters = validateReportFilters(
+  params,
+  "parent"
+);
+
+const report = await getReport(
+  "parent",
+  filters
+);
 
     return (
       <ReportDashboard report={report} />

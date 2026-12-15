@@ -1,4 +1,3 @@
-
 import { redirect } from "next/navigation";
 
 import {
@@ -11,9 +10,12 @@ import {
 } from "../../../lib/reports/queries";
 
 import {
-  getSingleParam,
   ReportInputError,
 } from "../../../lib/reports/date-range";
+
+import {
+  validateReportFilters,
+} from "../../../lib/reports/filters";
 
 import ReportDashboard from "../../../components/reports/ReportDashboard";
 
@@ -34,13 +36,14 @@ export default async function AdminReports({
   try {
     const params = await searchParams;
 
+    const filters = validateReportFilters(
+      params,
+      "admin"
+    );
+
     const report = await getReport(
       "admin",
-      {
-        from: getSingleParam(params.from),
-        to: getSingleParam(params.to),
-        school: getSingleParam(params.school),
-      }
+      filters
     );
 
     return (
